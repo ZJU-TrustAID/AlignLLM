@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+outputs/
+.runs/
+.cache/
+
+# Standalone installations do not depend on parent-repository ignore rules.
+models/
+.venv-*/
+.env
+.env.*
+!.env.example
+config.local.json
+runs/
+*.log
