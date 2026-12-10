@@ -1,0 +1,50 @@
+version: 1
+models:
+  base:
+    source: huggingface
+    id: Qwen/Qwen2.5-7B-Instruct
+    revision: main
+    cache_dir: ../../.cache/huggingface
+datasets:
+  ultrachat_sft:
+    adapter: hf_instruction
+    kind: instruction
+    source:
+      type: huggingface
+      id: HuggingFaceH4/ultrachat_200k
+      config: default
+      split: train_sft[:128]
+    mapping:
+      messages: messages
+pipeline:
+  name: book_sft_cli
+  stages:
+  - id: sft
+    method:
+      name: sft
+      backend: trl
+    model: base
+    dataset:
+      name: ultrachat_sft
+    training:
+      learning_rate: 2.0e-05
+      num_train_epochs: 1
+      per_device_train_batch_size: 1
+      gradient_accumulation_steps: 1
+      max_length: 512
+      bf16: true
+      fp16: false
+      seed: 0
+      report_to: []
+      lora:
+        r: 16
+        lora_alpha: 32
+        lora_dropout: 0.05
+        target_modules:
+        - q_proj
+        - k_proj
+        - v_proj
+        - o_proj
+output:
+  root: ../../outputs
+  collision: error

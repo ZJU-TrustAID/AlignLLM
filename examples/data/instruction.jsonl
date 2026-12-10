@@ -1,0 +1,2 @@
+{"messages": [{"role": "user", "content": "请用一句话解释机器学习。"}, {"role": "assistant", "content": "机器学习是让计算机从数据中学习规律并进行预测或决策的方法。"}]}
+{"messages": [{"role": "user", "content": "邻居晚上很吵，我该怎么办？"}, {"role": "assistant", "content": "可以先礼貌沟通，必要时联系物业并记录噪声情况。"}]}

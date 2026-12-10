@@ -1,0 +1,47 @@
+# Run alignment evaluate from the toolkit root; --model selects the actual checkpoint.
+version: 1
+models:
+  base:
+    source: huggingface
+    id: Qwen/Qwen2.5-7B-Instruct
+    revision: main
+    cache_dir: ../../.cache/huggingface
+datasets:
+  ultrachat_sft:
+    adapter: hf_instruction
+    kind: instruction
+    source:
+      type: huggingface
+      id: HuggingFaceH4/ultrachat_200k
+      config: default
+      split: train_sft
+    mapping:
+      messages: messages
+pipeline:
+  name: sft
+  stages:
+  - id: sft
+    method:
+      name: sft
+      backend: trl
+    model: base
+    dataset:
+      name: ultrachat_sft
+evaluation:
+  profile: book_safety
+  model:
+    stage: sft
+  suites:
+  - name: book_prompts
+    backend: refusal_heuristic
+    source:
+      type: json
+      path: ./safety_prompts.jsonl
+      split: train
+    prompt_field: prompt
+    label_field: label
+    max_new_tokens: 128
+    batch_size: 1
+output:
+  root: ../../outputs/book_eval_dpo
+  collision: error

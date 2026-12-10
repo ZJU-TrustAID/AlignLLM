@@ -1,0 +1,60 @@
+method: rlhf
+model: Qwen/Qwen2.5-7B-Instruct
+gpus: []
+dataset:
+  sft: ultrachat_sft
+  preference: ultrafeedback_dpo
+  prompts: ultrachat_prompts
+training:
+  sft:
+    learning_rate: 2.0e-05
+    epochs: 1
+    batch_size: 1
+    gradient_accumulation_steps: 1
+    max_length: 512
+    lora:
+      r: 16
+      lora_alpha: 32
+      lora_dropout: 0.05
+      target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+  reward:
+    learning_rate: 1.0e-05
+    epochs: 1
+    batch_size: 1
+    gradient_accumulation_steps: 1
+    max_length: 512
+    lora:
+      r: 16
+      lora_alpha: 32
+      lora_dropout: 0.05
+      target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+  ppo:
+    learning_rate: 5.0e-06
+    total_episodes: 16
+    batch_size: 1
+    gradient_accumulation_steps: 1
+    response_length: 64
+    num_ppo_epochs: 1
+    kl_coef: 0.05
+    cliprange: 0.2
+    gamma: 1.0
+    lam: 0.95
+    vf_coef: 0.1
+    lora:
+      r: 16
+      lora_alpha: 32
+      lora_dropout: 0.05
+      target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+output_dir: ../outputs/example_rlhf
