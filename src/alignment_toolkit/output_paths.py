@@ -1,14 +1,18 @@
 """Deterministic console paths and training-time local HF snapshots."""
 from copy import deepcopy
 import hashlib
+import os
 from .lang import tr
 from pathlib import Path
 import re
 from .model_snapshot import find_local_snapshot
 
 
-def default_models_root():
-    root = Path(__file__).resolve().parents[2]
+def default_models_root(root=None):
+    override = os.environ.get("TRUSTLLM_MODELS_ROOT", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
+    root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     return (root.parent if (root.parent / 'hub').is_dir() else root) / 'models'
 
 

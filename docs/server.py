@@ -102,9 +102,8 @@ def local_model_options(model: str = "") -> list[dict[str, str]]:
         if path.is_dir():
             candidates.append(path)
             candidates.extend(sorted(path.parent.iterdir()))
-    roots = [PROJECT_ROOT / 'models']
-    if (PROJECT_ROOT.parent / 'hub').is_dir():
-        roots.append(PROJECT_ROOT.parent / 'models')
+    from alignment_toolkit.output_paths import default_models_root
+    roots = dict.fromkeys([default_models_root(PROJECT_ROOT), PROJECT_ROOT / 'models'])
     for root in roots:
         for pattern in ('*', '*/*', '*/*/revision-*'):
             candidates.extend(sorted(root.glob(pattern)))
@@ -402,8 +401,8 @@ def build_training_config(payload: dict, job_id: str) -> dict:
             {"id": "ppo", "method": "ppo", "backend": "trl", "policy": "sft", "reward_model": "reward_model", "dataset": "prompts", "training": ppo_training},
         ])
 
-    from alignment_toolkit.output_paths import local_model_directory
-    models_root = (PROJECT_ROOT.parent if (PROJECT_ROOT.parent / 'hub').is_dir() else PROJECT_ROOT) / 'models'
+    from alignment_toolkit.output_paths import default_models_root, local_model_directory
+    models_root = default_models_root(PROJECT_ROOT)
     model_dir = local_model_directory(model, PROJECT_ROOT, models_root)
     if model['source'] == 'local':
         model['id'] = str(model_dir)
