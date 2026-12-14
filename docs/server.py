@@ -24,12 +24,13 @@ PROJECT_ROOT = DOCS_ROOT.parent
 REPO_ROOT = next((parent for parent in Path(__file__).resolve().parents if (parent / "versions.json").is_file()), PROJECT_ROOT.parent)
 UPDATE_SCRIPT = REPO_ROOT / "scripts" / "one_click_update.py"
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from alignment_toolkit import release_metadata
 
 from alignment_toolkit.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
 
 
 def _loopback_origin_ok(origin: str) -> bool:
-    if not origin:
+    if not origin or release_metadata.trusted_origin(origin):
         return True
     parsed = urlsplit(origin)
     return parsed.scheme in ("http", "https") and parsed.hostname in ("127.0.0.1", "localhost")
@@ -528,6 +529,8 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):  # noqa: N802
+        if release_metadata.handle_metadata(self):
+            return
         with request_context(request_lang(urlsplit(self.path).query, self.headers)):
             self._get()
 
