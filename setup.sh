@@ -45,6 +45,7 @@ if printf '%s\n' "$ENV_LIST" | awk 'NF && $1 !~ /^#/ {print $1}' | grep -Fx -- "
     echo ">>> Environment exists; supplementing dependencies without pruning packages"
 else
     echo ">>> Creating environment from environment.yml (Python 3.11, CUDA 12.4)"
+    echo "[hub-stage] 3"
     conda env create -n "$ENV_NAME" -f "$PROJECT_ROOT/environment.yml"
 fi
 
@@ -56,9 +57,11 @@ if ((WITH_OPENRLHF)); then
     PIP_EXTRAS="$PIP_EXTRAS,openrlhf"
 fi
 
+echo "[hub-stage] 4"
 echo ">>> Installing Alignment Toolkit [$PIP_EXTRAS]"
 conda run --no-capture-output -n "$ENV_NAME" \
     python -m pip install --no-input -e "$PROJECT_ROOT[$PIP_EXTRAS]"
+echo "[hub-stage] 5"
 echo ">>> Checking dependencies and training imports"
 conda run --no-capture-output -n "$ENV_NAME" python -m pip check
 conda run --no-capture-output -n "$ENV_NAME" \

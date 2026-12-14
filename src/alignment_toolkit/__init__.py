@@ -30,7 +30,7 @@ __all__ = [
     "resolve_experiment",
 ]
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 
 from .aligner import Aligner, TrainingResult, TrainingCancelled
 from .configs import SFTConfig, DPOConfig, RewardModelConfig, PPOConfig, RLHFConfig
