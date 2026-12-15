@@ -85,7 +85,6 @@ def show_log(event):
 
 
 def main():
-    # Edit these values directly. A local model directory also works.
     model = 'Qwen/Qwen2.5-7B-Instruct'
     dataset = 'ultrachat_sft'
     gpus = [4, 5]
@@ -100,13 +99,15 @@ def main():
             'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj'],
         },
     )
-    with Aligner(
+    aligner = Aligner(
         method='sft', model=model, dataset=dataset, training=training,
         gpus=gpus, output_dir='outputs/python_sft',
-    ) as aligner:
-        result = aligner.train(on_event=show_log)
-        print(result)
-        return result
+    )
+
+    result = aligner.train(on_event=show_log)
+    print(result)
+    aligner.close()
+    return result
 
 
 if __name__ == '__main__':
@@ -117,7 +118,7 @@ if __name__ == '__main__':
 python examples/train_sft.py
 ```
 
-脚本显式选择物理 4 / 5 号卡，YAML 的空列表继承当前可见卡；运行前改成实际设备。算法参数保持对应，但输出目录有意区分。Python 显式参数优先于 YAML；传入阶段对象会整体替换对应组，未写字段采用对象默认值。生命周期使用 `with`，正常结束、异常或取消后都关闭自有训练进程。`on_event` 接收实际日志，另一个线程可调用 `cancel()`。
+脚本显式选择物理 4 / 5 号卡，YAML 的空列表继承当前可见卡；运行前改成实际设备。算法参数保持对应，但输出目录有意区分。Python 显式参数优先于 YAML；传入阶段对象会整体替换对应组，未写字段采用对象默认值。训练结束后调用 `aligner.close()` 释放资源。`on_event` 接收实际日志，另一个线程可调用 `cancel()`。
 
 ## 6. 模型产物与结果检查
 

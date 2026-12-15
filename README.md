@@ -43,9 +43,12 @@ conda activate alignllm
 训练参数仅通过 YAML 配置。先编辑对应文件的模型、数据、可见 GPU、训练参数和输出目录，选择一种流程运行：
 
 ```bash
-alignment train --config examples/train_sft.yaml
-alignment train --config examples/train_dpo.yaml
-alignment train --config examples/train_rlhf.yaml
+alignment train \
+    --config examples/train_sft.yaml
+alignment train \
+    --config examples/train_dpo.yaml
+alignment train \
+    --config examples/train_rlhf.yaml
 ```
 
 配套配置分别为 [SFT](examples/train_sft.yaml)、[DPO](examples/train_dpo.yaml)、[RLHF](examples/train_rlhf.yaml)。例如 DPO 的核心算法字段位于：
@@ -60,8 +63,10 @@ training:
 检查配置不启动训练：
 
 ```bash
-alignment resolve --config examples/train_rlhf.yaml
-alignment dry-run --config examples/train_rlhf.yaml
+alignment resolve \
+    --config examples/train_rlhf.yaml
+alignment dry-run \
+    --config examples/train_rlhf.yaml
 ```
 
 resolve 展开最终配置，dry-run 另外报告阶段数；它们不验证远端数据实际列、下载权限或显存。训练 CLI 不接受 `--model`、`--learning-rate` 等覆盖参数。终端显示真实阶段与保存位置，已有输出默认拒绝覆盖。
@@ -78,7 +83,7 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     method="sft",
     model="Qwen/Qwen2.5-7B-Instruct",
     dataset="ultrachat_sft",
@@ -90,9 +95,11 @@ with Aligner(
     ),
     gpus=[],
     output_dir="outputs/python_sft",
-) as aligner:
-    result = aligner.train(on_event=show_log)
-    print(result.model_path)
+)
+
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
 ```
 
 `gpus: []` 继承启动进程可见设备；非空列表使用实际物理卡。DPO 使用 `DPOConfig(beta=...)`，RLHF 使用 `RLHFConfig(sft=..., reward=..., ppo=...)`。显式 `method` 必须与配置类型和数据角色匹配。
@@ -114,7 +121,7 @@ python examples/train_rlhf.py
 完成安装后，在工具包根目录运行：
 
 ```bash
-python web_demo/server.py
+python web_demo/server.py --port 8768
 ```
 
 浏览器打开 <http://127.0.0.1:8768>。支持 `--host` 和 `--port`；例如 `python web_demo/server.py --port 8769`。独立页标题为 AlignLLM，提供重置和中英文切换，Hub 内嵌使用 Hub 顶栏。

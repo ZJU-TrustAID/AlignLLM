@@ -7,7 +7,6 @@ def show_log(event):
 
 
 def main():
-    # Use an instruction model, or replace this with your own SFT checkpoint.
     model = 'Qwen/Qwen2.5-7B-Instruct'
     dataset = 'ultrafeedback_dpo'
     gpus = [4, 5]
@@ -23,13 +22,17 @@ def main():
             'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj'],
         },
     )
-    with Aligner(
+    aligner = Aligner(
         method='dpo', model=model, dataset=dataset, training=training,
         gpus=gpus, output_dir='outputs/python_dpo',
-    ) as aligner:
+    )
+
+    try:
         result = aligner.train(on_event=show_log)
         print(result)
         return result
+    finally:
+        aligner.close()
 
 
 if __name__ == '__main__':

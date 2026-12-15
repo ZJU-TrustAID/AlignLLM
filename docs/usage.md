@@ -66,7 +66,7 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     method="sft",
     model="/path/to/model",
     dataset="ultrachat_sft",
@@ -76,8 +76,10 @@ with Aligner(
     ),
     gpus=[4, 5],
     output_dir="outputs/python_sft",
-) as aligner:
-    result = aligner.train(on_event=show_log)
+)
+
+result = aligner.train(on_event=show_log)
+aligner.close()
 ```
 
 `method` 支持 sft、dpo、rlhf。`training` 分别使用 SFTConfig、DPOConfig、RLHFConfig；method 不匹配配置对象会立即报错。dataset 可以是注册名称，也可以是包含 kind/source/mapping 的完整定义。本地数据例如：
@@ -137,14 +139,14 @@ aligner = Aligner(
 
 ### 执行和取消
 
-三个无参示例为 `python examples/train_sft.py`、`python examples/train_dpo.py`、`python examples/train_rlhf.py`，直接修改脚本内配置，均使用 `with` 自动关闭。高层 train 创建自有子进程，实时回调实际日志。`cancel()` 可由另一线程或回调触发；with/close、异常、回调失败及 Ctrl+C 均清理自己的进程组。返回 TrainingResult 包含最终模型路径、各阶段模型路径、配置路径和日志路径。config_path 和 log_path 指向最终模型目录里的持久文件。各阶段另保存 trainer_config.json 和 training_manifest.json，分别记录实际 Trainer 参数与模型衔接来源，不另造训练评分报告。
+三个无参示例为 `python examples/train_sft.py`、`python examples/train_dpo.py`、`python examples/train_rlhf.py`，直接修改脚本内配置，结束时显式调用 `aligner.close()`。高层 train 创建自有子进程，实时回调实际日志。`cancel()` 可由另一线程或回调触发；显式调用 `close()`、异常、回调失败及 Ctrl+C 均清理自己的进程组。返回 TrainingResult 包含最终模型路径、各阶段模型路径、配置路径和日志路径。config_path 和 log_path 指向最终模型目录里的持久文件。各阶段另保存 trainer_config.json 和 training_manifest.json，分别记录实际 Trainer 参数与模型衔接来源，不另造训练评分报告。
 
 底层 AlignmentExperiment、TRLRunner 和扩展 registry 接口保留。高层接口不自动执行安全评估；原独立 evaluate 命令继续使用其已有评估配置，结果含义见原指南。
 
 ## 4. 独立在线 Demo
 
 ```bash
-python web_demo/server.py
+python web_demo/server.py --port 8768
 ```
 
 访问 `http://127.0.0.1:8768`。无须启动 Hub，打开页面不加载模型。旧 `python docs/server.py` 保留兼容。

@@ -20,7 +20,6 @@ def main():
         'r': 16, 'lora_alpha': 32, 'lora_dropout': 0.05,
         'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj'],
     }
-    # Each stage has its own settings. Set lora=None for full fine-tuning.
     training = RLHFConfig(
         sft=SFTConfig(
             learning_rate=2e-5, epochs=1, batch_size=1,
@@ -38,13 +37,17 @@ def main():
             lora=dict(lora),
         ),
     )
-    with Aligner(
+    aligner = Aligner(
         method='rlhf', model=model, dataset=dataset, training=training,
         gpus=gpus, output_dir='outputs/python_rlhf',
-    ) as aligner:
+    )
+
+    try:
         result = aligner.train(on_event=show_log)
         print(result)
         return result
+    finally:
+        aligner.close()
 
 
 if __name__ == '__main__':

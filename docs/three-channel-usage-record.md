@@ -57,7 +57,7 @@ python examples/train_dpo.py
 python examples/train_rlhf.py
 ```
 
-三个独立脚本直接实例化 `Aligner`，使用 `with` 自动管理资源。模型、数据、GPU、参数与输出目录都写在脚本内，使用前直接修改：
+三个独立脚本直接实例化 `Aligner`，调用 `aligner.close()` 释放资源。模型、数据、GPU、参数与输出目录都写在脚本内，使用前直接修改：
 
 - [SFT 示例](../examples/train_sft.py)
 - [DPO 示例](../examples/train_dpo.py)
@@ -75,22 +75,21 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     method="sft",
     model="/path/to/model",
     dataset="ultrachat_sft",
     training=SFTConfig(learning_rate=2e-5, epochs=1, batch_size=1),
     gpus=[4, 5],
     output_dir="outputs/my_sft",
-) as aligner:
+)
 
-    result = aligner.train(on_event=show_log)
-    # result.model_path：最终模型
-    # result.config_path：持久保存的 training_config.yaml
-    # result.log_path：持久保存的完整运行日志
+
+result = aligner.train(on_event=show_log)
+aligner.close()
 ```
 
-这里没有配置 LoRA，使用全量训练；三个独立示例脚本中显式配置了 LoRA。任务结束、异常和 Ctrl+C 时，`with` 会关闭自己管理的训练进程；另一个线程可调用 `cancel()` 停止训练。
+这里没有配置 LoRA，使用全量训练；三个独立示例脚本中显式配置了 LoRA。训练结束后调用 `aligner.close()` 释放资源。另一个线程可调用 `cancel()` 停止训练。
 
 ### YAML 和 Python 参数混用
 
@@ -102,7 +101,7 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     config="examples/train_rlhf.yaml",
     training=RLHFConfig(
         ppo=PPOConfig(
@@ -112,8 +111,10 @@ with Aligner(
         )
     ),
     gpus=[4, 5],
-) as aligner:
-    result = aligner.train(on_event=show_log)
+)
+
+result = aligner.train(on_event=show_log)
+aligner.close()
 ```
 
 优先级：Python 显式参数 > YAML > 默认值。上例替换 PPO 阶段配置，SFT 和奖励模型沿用 YAML。传入阶段对象会整体替换该阶段参数；对象中未填写的字段采用对象默认值，不会保留原 YAML 同阶段的其他字段。例如未写 `lora` 的对象默认使用全量训练。

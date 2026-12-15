@@ -5,7 +5,7 @@
 ```bash
 bash setup.sh
 conda activate alignllm
-python web_demo/server.py
+python web_demo/server.py --port 8768
 ```
 
 打开 `http://127.0.0.1:8768`。可使用 `--host`、`--port`，旧 `python docs/server.py` 入口保留兼容。启动服务不加载模型，点击开始训练才创建训练 worker。

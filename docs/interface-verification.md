@@ -45,7 +45,7 @@ Python 回归覆盖原配置、Hub、输出路径、共享 HF 目录、语言与
 
 ```bash
 conda activate alignllm
-python web_demo/server.py
+python web_demo/server.py --port 8768
 ```
 
 默认端口 8768，旧 docs/server.py 保留。独立预览已启动在 8768；临时浏览器验证服务位于 18768。

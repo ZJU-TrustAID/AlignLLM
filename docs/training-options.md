@@ -94,7 +94,7 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     config="examples/train_rlhf.yaml",
     training=RLHFConfig(
         ppo=PPOConfig(
@@ -105,9 +105,11 @@ with Aligner(
         )
     ),
     output_dir="outputs/rlhf_python_override",
-) as aligner:
-    result = aligner.train(on_event=show_log)
-    print(result.model_path)
+)
+
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
 ```
 
 这里 SFT、Reward 沿用 YAML，PPO 阶段由新对象**整体替换**。新 PPO 对象未写的字段使用其默认值，不保留旧阶段中的未显式参数；例如不写 lora 会变为全量训练。0、False 和空 GPU 列表等显式参数不会被忽略。
@@ -153,4 +155,4 @@ python web_demo/server.py --host 127.0.0.1 --port 8768
 
 访问 `http://127.0.0.1:8768`。启动页面不加载模型或执行训练；选择方法、数据和参数后再启动。运行期间锁定配置，支持停止，刷新只连接已有任务，不重复提交。独立页显示 AlignLLM 顶栏和中英文切换，Hub 内嵌使用 Hub 顶栏。
 
-Python 通过 `on_event` 观察实际日志，可以在其他线程或回调中 `cancel()`，最终由 `with` 自动调用 close 清理自有进程。正文只采用这些高层入口；已有原生 `pipeline.stages`、底层 runner、其他后端和启发式评估说明见[实现与历史说明](implementation-and-history.md)。
+Python 通过 `on_event` 观察实际日志，可以在其他线程或回调中 `cancel()`，最后调用 `aligner.close()` 清理自有进程。正文只采用这些高层入口；已有原生 `pipeline.stages`、底层 runner、其他后端和启发式评估说明见[实现与历史说明](implementation-and-history.md)。

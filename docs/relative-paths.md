@@ -53,9 +53,11 @@ from alignllm import Aligner
 def show_log(event):
     print(event["line"], flush=True)
 
-with Aligner(config="examples/local/train_rlhf.yaml") as aligner:
-    result = aligner.train(on_event=show_log)
-    print(result)
+aligner = Aligner(config="examples/local/train_rlhf.yaml")
+
+result = aligner.train(on_event=show_log)
+print(result)
+aligner.close()
 ```
 
 显式 `output_dir="./outputs/another_run"` 覆盖值使用实例创建时的工作目录。原有“显式参数 > YAML > 默认值”、阶段对象整体替换和网页空白参数继承规则继续适用。

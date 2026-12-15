@@ -41,9 +41,12 @@ Each guide centers on complete YAML, explaining algorithm settings, defaults, pe
 Training settings come exclusively from YAML. Edit the model, data, visible GPUs, parameters, and output directory, then choose one workflow:
 
 ```bash
-alignment train --config examples/train_sft.yaml
-alignment train --config examples/train_dpo.yaml
-alignment train --config examples/train_rlhf.yaml
+alignment train \
+    --config examples/train_sft.yaml
+alignment train \
+    --config examples/train_dpo.yaml
+alignment train \
+    --config examples/train_rlhf.yaml
 ```
 
 Complete configurations: [SFT](examples/train_sft.yaml), [DPO](examples/train_dpo.yaml), [RLHF](examples/train_rlhf.yaml). For example, the DPO-specific setting is:
@@ -58,8 +61,10 @@ This is a fragment; the complete file also supplies models, preferences, and run
 Inspect configuration without training:
 
 ```bash
-alignment resolve --config examples/train_rlhf.yaml
-alignment dry-run --config examples/train_rlhf.yaml
+alignment resolve \
+    --config examples/train_rlhf.yaml
+alignment dry-run \
+    --config examples/train_rlhf.yaml
 ```
 
 Resolve expands the configuration; dry-run also reports stage count. Neither validates remote dataset columns, access permissions, or memory requirements. Training does not accept CLI overrides such as `--model` or `--learning-rate`. The terminal shows real stages and artifact paths. Existing outputs are rejected by default.
@@ -76,7 +81,7 @@ def show_log(event):
     print(event["line"], flush=True)
 
 
-with Aligner(
+aligner = Aligner(
     method="sft",
     model="Qwen/Qwen2.5-7B-Instruct",
     dataset="ultrachat_sft",
@@ -88,9 +93,11 @@ with Aligner(
     ),
     gpus=[],
     output_dir="outputs/python_sft",
-) as aligner:
-    result = aligner.train(on_event=show_log)
-    print(result.model_path)
+)
+
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
 ```
 
 An empty GPU list inherits the parent process's visible devices; a nonempty list selects physical GPUs. DPO uses `DPOConfig(beta=...)`; RLHF uses `RLHFConfig(sft=..., reward=..., ppo=...)`. The explicit method must match configuration types and data roles.
@@ -110,7 +117,7 @@ These scripts explicitly use LoRA and GPUs 4 / 5; change the devices to your own
 ## Interactive Workbench
 
 ```bash
-python web_demo/server.py
+python web_demo/server.py --port 8768
 ```
 
 Open <http://127.0.0.1:8768>. `--host` and `--port` change listening settings, for example `python web_demo/server.py --port 8769`. The standalone AlignLLM header provides reset and Chinese/English controls; an embedded page uses the Hub header.
