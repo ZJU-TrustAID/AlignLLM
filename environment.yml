@@ -1,4 +1,4 @@
-name: alignment-toolkit
+name: alignllm
 channels:
   - pytorch
   - nvidia

@@ -20,13 +20,13 @@
 \subsection{准备模型、数据与运行环境}
 
 本节可选用工具包示例中的 \texttt{Qwen/Qwen2.5-7B-Instruct}，或与训练后端及 LoRA 配置兼容的较小模型。模型大小应与可用显存相适应；训练还需要保存激活值、梯度和优化器状态，所需显存通常高于单纯生成回答。
-工具包要求 Python 3.10 或以上版本。在已安装 Conda 或 Miniconda、配置好 NVIDIA 驱动的 Linux 环境中，进入 \texttt{alignment\_toolkit} 目录，执行统一安装脚本并启动工作台：
+工具包要求 Python 3.10 或以上版本。在已安装 Conda 或 Miniconda、配置好 NVIDIA 驱动的 Linux 环境中，进入 \texttt{AlignLLM} 目录，执行统一安装脚本并启动工作台：
 \begin{verbatim}
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 python web_demo/server.py --host 127.0.0.1 --port 8768
 \end{verbatim}
-安装脚本会创建或复用默认的 \texttt{alignment-toolkit} 环境，安装 PyTorch、Transformers、TRL 等训练依赖，并检查依赖和 CUDA 可用性。它不会启动训练或下载模型权重。
+安装脚本会创建或复用默认的 \texttt{alignllm} 环境，安装 PyTorch、Transformers、TRL 等训练依赖，并检查依赖和 CUDA 可用性。它不会启动训练或下载模型权重。
 随后通过浏览器访问 \texttt{http://127.0.0.1:8768}。使用配套教学平台时，也可以直接进入“安全对齐”章节。
 在“环境配置”中选择本地 checkpoint 或 Hugging Face 模型，填写路径或仓库名称，并勾选本次训练使用的 GPU。打开页面和校验配置不会加载模型权重，真正启动训练后才会进行模型加载与计算。
 

@@ -6,7 +6,7 @@ DPO 使用相同问题下的 chosen/rejected 回答，直接优化相对参考�
 
 ## 1. 完整 YAML 与前置条件
 
-先完成安装并激活 `alignment-toolkit`，以下命令均在工具包根目录执行。模型可使用 Hugging Face ID 或本地路径；需要支持相应 tokenizer 与更新模块。`gpus: []` 继承启动进程可见设备，可改为实际可用的物理卡。
+先完成安装并激活 `alignllm`，以下命令均在工具包根目录执行。模型可使用 Hugging Face ID 或本地路径；需要支持相应 tokenizer 与更新模块。`gpus: []` 继承启动进程可见设备，可改为实际可用的物理卡。
 
 配置文件：[examples/train_dpo.yaml](../../examples/train_dpo.yaml)。其中训练运行参数是显式教学设置，不是最优值声明。
 
@@ -90,7 +90,7 @@ resolve / dry-run 不加载模型、不训练，也不验证下载权限、数�
 
 ```python
 """Run from the toolkit root: python examples/train_dpo.py"""
-from alignment_toolkit import Aligner, DPOConfig
+from alignllm import Aligner, DPOConfig
 
 
 def show_log(event):

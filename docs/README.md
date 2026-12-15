@@ -5,7 +5,7 @@
 在项目根目录启动：
 
 ```bash
-conda activate alignment-toolkit
+conda activate alignllm
 python docs/server.py --host 127.0.0.1 --port 8768
 ```
 
@@ -45,10 +45,10 @@ LoRA 在通用参数与方法参数下方独占整行，启用开关独占一行
 
 服务只依赖项目本身和 PyYAML，不需要加载模型或 GPU。页面数据从当前项目的 README、配置、Registry、源码和 `docs/examples/` 读取。
 
-训练默认使用启动服务的 Python，因此通过 Hub 启动时，网页服务与训练均在 `chapter.yaml` 声明的 `alignment-toolkit` Conda 环境运行，不自动切换到本地 `.venv` 或其他个人环境。`api/health` 的 `training_python` 和训练日志首行会显示实际路径。只有显式设置 `ALIGNMENT_PYTHON` 时才覆盖默认解释器，例如：
+训练默认使用启动服务的 Python，因此通过 Hub 启动时，网页服务与训练均在 `chapter.yaml` 声明的 `alignllm` Conda 环境运行，不自动切换到本地 `.venv` 或其他个人环境。`api/health` 的 `training_python` 和训练日志首行会显示实际路径。只有显式设置 `ALIGNMENT_PYTHON` 时才覆盖默认解释器，例如：
 
 ```bash
 ALIGNMENT_PYTHON=/path/to/conda/env/bin/python python docs/server.py --port 8768
 ```
 
-首次部署或已有环境缺少训练依赖时，使用与 Hub 相同的 Conda 执行 `bash setup.sh`。脚本会创建缺失环境，或给已有环境安装本项目的训练依赖并检查导入。单纯 `conda activate alignment-toolkit` 只切换环境，不安装依赖。当前 Hub 仅在环境不存在时自动运行安装脚本；已有但不完整的环境需要补装。
+首次部署或已有环境缺少训练依赖时，使用与 Hub 相同的 Conda 执行 `bash setup.sh`。脚本会创建缺失环境，或给已有环境安装本项目的训练依赖并检查导入。单纯 `conda activate alignllm` 只切换环境，不安装依赖。当前 Hub 仅在环境不存在时自动运行安装脚本；已有但不完整的环境需要补装。

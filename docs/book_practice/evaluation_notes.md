@@ -4,7 +4,7 @@
 
 ## 1. 准备三个 checkpoint
 
-在已安装 `.[train]` 的环境中，从 `alignment_toolkit` 根目录执行命令。需要准备：
+在已安装 `.[train]` 的环境中，从 `AlignLLM` 根目录执行命令。需要准备：
 
 - 本次训练使用的初始模型本地目录；
 - SFT 输出目录，正文示例为 `outputs/book_sft`；

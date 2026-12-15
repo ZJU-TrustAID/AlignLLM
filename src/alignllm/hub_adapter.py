@@ -3,7 +3,7 @@
 Invoked by the TrustLLM hub as a subprocess inside this package's own
 environment::
 
-    python -m alignment_toolkit.hub_adapter --config <hub.yaml> --output-dir <session dir>
+    python -m alignllm.hub_adapter --config <hub.yaml> --output-dir <session dir>
 
 The adapter maps the hub's unified YAML (``chapter_params`` + ``models.base``)
 onto this package's public API (``load_experiment`` / ``TRLRunner``), runs the
@@ -298,7 +298,7 @@ def _finish(output_dir: Path, *, summary: str, blocks: list[dict[str, Any]],
 
 
 def run_training(config: dict[str, Any], output_dir: Path, *, dry_run: bool = False) -> int:
-    from alignment_toolkit import TRLRunner, load_experiment
+    from alignllm import TRLRunner, load_experiment
 
     experiment_config = build_experiment_config(config, output_dir)
     experiment_path = output_dir / "experiment.yaml"
@@ -323,8 +323,8 @@ def run_training(config: dict[str, Any], output_dir: Path, *, dry_run: bool = Fa
             experiment_config=experiment_config,
         )
 
-    from alignment_toolkit.evaluation import run_safety_evaluation
-    from alignment_toolkit.pipeline import AlignmentExperiment
+    from alignllm.evaluation import run_safety_evaluation
+    from alignllm.pipeline import AlignmentExperiment
 
     print(tr("msg.hub.adapter.starting.training.workflow.model", p0=workflow, p1=_model_string(config)), flush=True)
     AlignmentExperiment(spec, runner=TRLRunner()).run()
@@ -366,7 +366,7 @@ def run_training(config: dict[str, Any], output_dir: Path, *, dry_run: bool = Fa
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="TrustLLM hub adapter for alignment-toolkit")
+    parser = argparse.ArgumentParser(description="TrustLLM hub adapter for alignllm")
     parser.add_argument("--config", required=True, help="hub 统一 YAML 配置")
     parser.add_argument("--output-dir", required=True, help="输出目录（hub 会话目录）")
     parser.add_argument("--dry-run", action="store_true", help="只解析校验配置，不执行训练")

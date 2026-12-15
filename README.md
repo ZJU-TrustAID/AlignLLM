@@ -17,7 +17,7 @@
 
 ```bash
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 脚本创建或复用 Python 3.11 环境，安装默认 TRL 训练依赖并自检，不启动训练或下载权重。真实 GPU 训练需要兼容的 NVIDIA 驱动和足够显存；前端无需 Node.js 或单独构建。默认训练依赖固定 TRL 0.24；其他后端安装见[实现参考](docs/implementation-and-history.md)。
@@ -71,7 +71,7 @@ resolve 展开最终配置，dry-run 另外报告阶段数；它们不验证远�
 直接通过 `Aligner` 和对应配置对象调用，例如 SFT：
 
 ```python
-from alignment_toolkit import Aligner, SFTConfig
+from alignllm import Aligner, SFTConfig
 
 
 def show_log(event):
@@ -155,7 +155,7 @@ Python 返回 `TrainingResult`：`model_path` 是最终模型，`stages` 包含�
 
 | 路径 | 内容 |
 | --- | --- |
-| `src/alignment_toolkit/` | 高层 API、配置、数据、训练执行与产物记录 |
+| `src/alignllm/` | 高层 API、配置、数据、训练执行与产物记录 |
 | `examples/train_*.yaml`、`examples/train_*.py` | 三种方法的完整 YAML 与无参 Python 示例 |
 | `examples/data/`、`examples/train_*_local.yaml` | 两条样本/角色的本地数据及完整配置，仅用于格式和流程示例 |
 | `docs/methods/` | SFT、DPO、RLHF 的参数与使用指南 |

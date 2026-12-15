@@ -1,6 +1,6 @@
 """Cheap, offline completeness checks for standard Transformers checkpoints.
 
-Mirrored in unlearning_toolkit so each toolkit remains independently installable.
+Mirrored in unlearnllm so each toolkit remains independently installable.
 Checks required files and shard coverage, not tensor contents or remote freshness.
 """
 

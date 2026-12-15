@@ -15,7 +15,7 @@ Python 3.10 or newer and Conda are required. After obtaining the code, run these
 
 ```bash
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 The script creates or reuses a Python 3.11 environment, installs the default TRL training dependencies, and checks the environment. It does not train or download weights. GPU training requires a compatible NVIDIA driver and enough memory. The frontend needs neither Node.js nor a build step. The default training dependency pins TRL 0.24; other backend installation options are retained in the [implementation reference](docs/implementation-and-history.md).
@@ -69,7 +69,7 @@ Resolve expands the configuration; dry-run also reports stage count. Neither val
 Instantiate `Aligner` and its method-specific configuration, for example SFT:
 
 ```python
-from alignment_toolkit import Aligner, SFTConfig
+from alignllm import Aligner, SFTConfig
 
 
 def show_log(event):
@@ -151,7 +151,7 @@ Compare the initial and trained models on independent questions with fixed templ
 
 | Path | Contents |
 | --- | --- |
-| `src/alignment_toolkit/` | Public API, configuration, data, training, and artifact records |
+| `src/alignllm/` | Public API, configuration, data, training, and artifact records |
 | `examples/train_*.yaml`, `examples/train_*.py` | Complete configurations and argument-free Python examples |
 | `examples/data/`, `examples/train_*_local.yaml` | Two records per role and complete local-data configurations; teaching examples only |
 | `docs/methods/` | SFT, DPO, and RLHF usage and algorithm settings |

@@ -3,15 +3,15 @@ from dataclasses import dataclass
 
 import yaml
 
-from alignment_toolkit import load_experiment
-from alignment_toolkit.evaluation import (
+from alignllm import load_experiment
+from alignllm.evaluation import (
     SafetySample,
     is_refusal,
     load_evaluation_profile,
     resolve_evaluation_model,
     summarize_safety,
 )
-from alignment_toolkit.trl_runner import make_training_args, prepare_training_options
+from alignllm.trl_runner import make_training_args, prepare_training_options
 
 
 def test_rlhf_pipeline_resolves_from_relative_config():

@@ -6,10 +6,10 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from alignment_toolkit import load_experiment
-from alignment_toolkit.output_paths import materialize_models
-from alignment_toolkit.trl_runner import TRLRunner
-from alignment_toolkit.evaluation import resolve_evaluation_model
+from alignllm import load_experiment
+from alignllm.output_paths import materialize_models
+from alignllm.trl_runner import TRLRunner
+from alignllm.evaluation import resolve_evaluation_model
 from test_console import server, ControlledProcess, manager
 
 

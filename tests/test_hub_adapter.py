@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from alignment_toolkit import load_experiment
-from alignment_toolkit.hub_adapter import build_experiment_config, _evaluation_suites
+from alignllm import load_experiment
+from alignllm.hub_adapter import build_experiment_config, _evaluation_suites
 
 
 def make_hub_config(tmp_path: Path, workflow: str, **params) -> dict:

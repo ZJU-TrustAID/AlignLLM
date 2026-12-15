@@ -11,7 +11,7 @@
 ```bash
 cd /path/to/AlignLLM
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 安装脚本会创建或复用环境，安装默认 TRL 训练依赖并执行自检。已有环境不用删除重建。脚本本身不启动训练，也不下载模型权重。终端应用提示为英文，网页支持中英文，模型和数据原文保持原样。
@@ -68,7 +68,7 @@ python examples/train_rlhf.py
 最小调用结构：
 
 ```python
-from alignment_toolkit import Aligner, SFTConfig
+from alignllm import Aligner, SFTConfig
 
 
 def show_log(event):
@@ -95,7 +95,7 @@ with Aligner(
 ### YAML 和 Python 参数混用
 
 ```python
-from alignment_toolkit import Aligner, RLHFConfig, PPOConfig
+from alignllm import Aligner, RLHFConfig, PPOConfig
 
 
 def show_log(event):

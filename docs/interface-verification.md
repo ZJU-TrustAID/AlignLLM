@@ -44,7 +44,7 @@ Python 回归覆盖原配置、Hub、输出路径、共享 HF 目录、语言与
 标准独立入口：
 
 ```bash
-conda activate alignment-toolkit
+conda activate alignllm
 python web_demo/server.py
 ```
 

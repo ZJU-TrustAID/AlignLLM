@@ -24,9 +24,9 @@ PROJECT_ROOT = DOCS_ROOT.parent
 REPO_ROOT = next((parent for parent in Path(__file__).resolve().parents if (parent / "versions.json").is_file()), PROJECT_ROOT.parent)
 UPDATE_SCRIPT = REPO_ROOT / "scripts" / "one_click_update.py"
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
-from alignment_toolkit import release_metadata
+from alignllm import release_metadata
 
-from alignment_toolkit.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
+from alignllm.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
 
 
 def _loopback_origin_ok(origin: str) -> bool:
@@ -97,12 +97,12 @@ def local_model_options(model: str = "") -> list[dict[str, str]]:
     candidates: list[Path] = []
     raw = str(model or "").strip()
     if raw:
-        from alignment_toolkit.paths import local_path
+        from alignllm.paths import local_path
         path = local_path(raw,PROJECT_ROOT)
         if path.is_dir():
             candidates.append(path)
             candidates.extend(sorted(path.parent.iterdir()))
-    from alignment_toolkit.output_paths import default_models_root
+    from alignllm.output_paths import default_models_root
     roots = dict.fromkeys([default_models_root(PROJECT_ROOT), PROJECT_ROOT / 'models'])
     for root in roots:
         for pattern in ('*', '*/*', '*/*/revision-*'):
@@ -152,7 +152,7 @@ class TrainingManager:
                 log.write(line + "\n")
                 log.flush()
         return_code = process.wait()
-        from alignment_toolkit.aligner import Aligner
+        from alignllm.aligner import Aligner
         Aligner._stop(process)
         with self._lock:
             if self._process is process:
@@ -187,7 +187,7 @@ class TrainingManager:
         import yaml
 
         config_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        from alignment_toolkit import load_experiment
+        from alignllm import load_experiment
 
         load_experiment(config_path)
         gpu_ids = [str(value) for value in payload.get("gpus", [])]
@@ -199,7 +199,7 @@ class TrainingManager:
             env["CUDA_VISIBLE_DEVICES"] = ",".join(gpu_ids)
         if not Path(TRAINING_PYTHON).exists():
             raise ValueError(tr("training.python_missing", path=TRAINING_PYTHON))
-        command = [TRAINING_PYTHON, "-m", "alignment_toolkit.cli", "train", "--config", str(config_path)]
+        command = [TRAINING_PYTHON, "-m", "alignllm.cli", "train", "--config", str(config_path)]
         process = subprocess.Popen(
             command,
             cwd=PROJECT_ROOT,
@@ -237,7 +237,7 @@ class TrainingManager:
                 request=process is not None and self._job is not None and self._job.get('status')!='stopping'
                 if request:self._job['status']='stopping'
             if request:
-                from alignment_toolkit.aligner import Aligner, _PROCESS_TYPE
+                from alignllm.aligner import Aligner, _PROCESS_TYPE
                 if isinstance(process,_PROCESS_TYPE):
                     Aligner._stop(process)
                 elif process.poll() is None:
@@ -272,7 +272,7 @@ def _model_ref(payload: dict) -> dict:
     if source == "huggingface" and payload.get("revision"):
         result["revision"] = str(payload["revision"])
     if payload.get("cache_dir"):
-        from alignment_toolkit.paths import local_path
+        from alignllm.paths import local_path
         result["cache_dir"] = str(local_path(payload["cache_dir"],PROJECT_ROOT))
     return result
 
@@ -285,7 +285,7 @@ def _dataset_ref(payload: dict, key: str, default_id: str, default_split: str) -
         source["path"] = str(item.get("path", ""))
         if not source["path"]:
             raise ValueError(tr("validation.dataset_path", key=key))
-        from alignment_toolkit.paths import local_path
+        from alignllm.paths import local_path
         source['path']=str(local_path(source['path'],PROJECT_ROOT))
     else:
         source["id"] = str(item.get("id", default_id))
@@ -401,7 +401,7 @@ def build_training_config(payload: dict, job_id: str) -> dict:
             {"id": "ppo", "method": "ppo", "backend": "trl", "policy": "sft", "reward_model": "reward_model", "dataset": "prompts", "training": ppo_training},
         ])
 
-    from alignment_toolkit.output_paths import default_models_root, local_model_directory
+    from alignllm.output_paths import default_models_root, local_model_directory
     models_root = default_models_root(PROJECT_ROOT)
     model_dir = local_model_directory(model, PROJECT_ROOT, models_root)
     if model['source'] == 'local':
@@ -437,7 +437,7 @@ def build_training_config(payload: dict, job_id: str) -> dict:
 
 
 def source_files() -> dict[str, Path]:
-    package = PROJECT_ROOT / "src/alignment_toolkit"
+    package = PROJECT_ROOT / "src/alignllm"
     paths = [
         PROJECT_ROOT / "README.md",
         PROJECT_ROOT / "pyproject.toml",
@@ -451,7 +451,7 @@ def source_files() -> dict[str, Path]:
 
 def build_catalog() -> dict:
     import yaml
-    import alignment_toolkit as alignment
+    import alignllm as alignment
 
     files = source_files()
     readme = files["README.md"].read_text(encoding="utf-8")
@@ -547,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_content(path.read_text(encoding="utf-8"), "text/plain; charset=utf-8")
                 return
             if parsed.path == "/api/health":
-                import alignment_toolkit as alignment
+                import alignllm as alignment
 
                 model = hub_model()
                 source = "local" if model and (model.startswith(("/", "~", ".")) or Path(model).is_dir()) else "huggingface"
@@ -664,7 +664,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if parsed.path == "/api/train/validate":
                 import yaml
-                from alignment_toolkit import load_experiment
+                from alignllm import load_experiment
 
                 config = build_training_config(payload, "validate")
                 temp_path = PROJECT_ROOT / ".runs" / ("validate-"+uuid.uuid4().hex+".yaml")

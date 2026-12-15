@@ -7,10 +7,10 @@ import shutil
 import pytest
 import yaml
 
-from alignment_toolkit import Aligner,load_experiment
-from alignment_toolkit.cli import main
-from alignment_toolkit.evaluation import resolve_evaluation_model,load_evaluation_profile
-from alignment_toolkit.paths import config_paths
+from alignllm import Aligner,load_experiment
+from alignllm.cli import main
+from alignllm.evaluation import resolve_evaluation_model,load_evaluation_profile
+from alignllm.paths import config_paths
 from test_public_training import tiny
 
 
@@ -35,7 +35,7 @@ def test_train_move_reload_and_evaluate(tiny,tmp_path,monkeypatch,capsys,method,
                                   'prompt_field':'prompt','max_new_tokens':2,'batch_size':1}]}}
     if method=='dpo':raw['reference_model']='../models/base'
     if adapter:
-        from alignment_toolkit.public_config import normalize
+        from alignllm.public_config import normalize
         raw=normalize(raw,project/'configs')
         raw['pipeline']['stages'][0]['training']['merge_lora']=False
         raw=config_paths(raw,project/'configs',portable=True)
@@ -118,7 +118,7 @@ def test_python_path_overrides_use_creation_directory(tmp_path,monkeypatch):
 
 def test_web_and_hub_local_data_do_not_depend_on_cwd(tmp_path,monkeypatch):
     from test_console import server
-    from alignment_toolkit import hub_adapter
+    from alignllm import hub_adapter
     root=Path(__file__).resolve().parents[1]
     monkeypatch.chdir(tmp_path)
     config=server.build_training_config({'model_source':'local','model':'./models/base',
@@ -130,7 +130,7 @@ def test_web_and_hub_local_data_do_not_depend_on_cwd(tmp_path,monkeypatch):
 
 
 def test_missing_explicit_local_model_never_downloads(tmp_path,monkeypatch):
-    from alignment_toolkit.model_loading import checked_source
+    from alignllm.model_loading import checked_source
     monkeypatch.chdir(tmp_path)
     with pytest.raises(FileNotFoundError):checked_source('./missing/model')
     assert checked_source('Org/Model')=='Org/Model'

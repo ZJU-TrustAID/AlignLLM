@@ -1,5 +1,5 @@
 """Run from the toolkit root: python examples/train_sft.py"""
-from alignment_toolkit import Aligner, SFTConfig
+from alignllm import Aligner, SFTConfig
 
 
 def show_log(event):

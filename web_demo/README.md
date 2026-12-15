@@ -4,7 +4,7 @@
 
 ```bash
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 python web_demo/server.py
 ```
 

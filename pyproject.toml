@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "alignment-toolkit"
+name = "alignllm"
 version = "1.0.4"
 description = "Composable alignment pipelines with pluggable training backends"
 requires-python = ">=3.10"
@@ -33,7 +33,7 @@ openrlhf = [
 ]
 
 [project.scripts]
-alignment = "alignment_toolkit.cli:main"
+alignment = "alignllm.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -43,4 +43,4 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.setuptools.package-data]
-alignment_toolkit = ["messages/*.json"]
+alignllm = ["messages/*.json"]

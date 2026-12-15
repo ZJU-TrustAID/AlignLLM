@@ -1,5 +1,5 @@
 """Run from the toolkit root: python examples/train_dpo.py"""
-from alignment_toolkit import Aligner, DPOConfig
+from alignllm import Aligner, DPOConfig
 
 
 def show_log(event):

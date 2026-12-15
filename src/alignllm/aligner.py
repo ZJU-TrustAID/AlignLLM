@@ -148,7 +148,7 @@ class Aligner:
             if ids:env['CUDA_VISIBLE_DEVICES']=','.join(map(str,ids))
             with self._lock:
                 if self._cancel.is_set():raise TrainingCancelled('Training cancelled')
-                process=subprocess.Popen([sys.executable,'-u','-m','alignment_toolkit.cli','train','--config',str(path)],
+                process=subprocess.Popen([sys.executable,'-u','-m','alignllm.cli','train','--config',str(path)],
                     env=env,cwd=Path.cwd(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1,start_new_session=True)
                 self._process=process
             with log.open('w',encoding='utf-8') as output:

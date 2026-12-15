@@ -6,7 +6,7 @@ import subprocess
 import sys
 import pytest
 import yaml
-from alignment_toolkit import Aligner,SFTConfig,DPOConfig,RLHFConfig,RewardModelConfig,PPOConfig,load_experiment
+from alignllm import Aligner,SFTConfig,DPOConfig,RLHFConfig,RewardModelConfig,PPOConfig,load_experiment
 
 
 def test_explicit_method_and_wrong_config():
@@ -57,7 +57,7 @@ def test_invalid_sft_config(kwargs):
 
 def test_train_cli_only_yaml():
     env={**os.environ,'PYTHONPATH':str(Path(__file__).resolve().parents[1]/'src')}
-    result=subprocess.run([sys.executable,'-m','alignment_toolkit.cli','train','--config','unused','--model','Org/Other'],env=env,capture_output=True,text=True)
+    result=subprocess.run([sys.executable,'-m','alignllm.cli','train','--config','unused','--model','Org/Other'],env=env,capture_output=True,text=True)
     assert result.returncode==2 and 'unrecognized arguments' in result.stderr
 
 
@@ -80,7 +80,7 @@ def test_local_paths_survive_saved_config_and_worker_directory(tmp_path):
 
 
 def test_output_collision_rejected_before_imports_or_loading(tmp_path):
-    from alignment_toolkit import TRLRunner
+    from alignllm import TRLRunner
     a=Aligner(method='sft',model='Org/Model',output_dir=tmp_path/'out')
     destination=tmp_path/'out/sft';destination.mkdir(parents=True);(destination/'keep').write_text('preserve')
     with pytest.raises(FileExistsError):TRLRunner().run(a.validate())

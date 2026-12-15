@@ -10,7 +10,7 @@
 
 ```bash
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 默认安装或补装 PyTorch、Transformers、Datasets、Accelerate、TRL、PEFT 等依赖并自检。当前默认训练依赖固定 `trl==0.24.0`。安装本身不下载训练模型或数据，不启动训练；已有环境可重跑脚本补装。
@@ -87,7 +87,7 @@ training:
 Python 显式参数 > YAML > 配置类默认值。例如仅覆盖已有 RLHF 配置的 PPO：
 
 ```python
-from alignment_toolkit import Aligner, RLHFConfig, PPOConfig
+from alignllm import Aligner, RLHFConfig, PPOConfig
 
 
 def show_log(event):

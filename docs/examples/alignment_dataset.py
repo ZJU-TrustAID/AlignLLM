@@ -1,4 +1,4 @@
-from alignment_toolkit import DatasetDefinition, register_dataset, resolve_experiment
+from alignllm import DatasetDefinition, register_dataset, resolve_experiment
 
 # 只注册数据定义；真实训练时还需要实现 my_jsonl 的读取逻辑。
 register_dataset("my_instructions", DatasetDefinition(

@@ -1,6 +1,6 @@
-from alignment_toolkit import MethodDefinition, register_method, resolve_experiment
-from alignment_toolkit.backends import BackendDefinition
-from alignment_toolkit.registry import register_backend
+from alignllm import MethodDefinition, register_method, resolve_experiment
+from alignllm.backends import BackendDefinition
+from alignllm.registry import register_backend
 
 # 方法和后端能力声明需要匹配。
 register_backend("demo_backend", BackendDefinition(

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pytest
 
-from alignment_toolkit import Aligner,SFTConfig,DPOConfig,TrainingCancelled
+from alignllm import Aligner,SFTConfig,DPOConfig,TrainingCancelled
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def test_cancel_and_callback_failure_cleanup(tiny,tmp_path,monkeypatch):
 
 
 def test_real_rlhf_three_stage_pipeline(tiny,tmp_path,monkeypatch):
-    from alignment_toolkit import RLHFConfig,RewardModelConfig,PPOConfig
+    from alignllm import RLHFConfig,RewardModelConfig,PPOConfig
     model,data=tiny
     monkeypatch.setenv('CUDA_VISIBLE_DEVICES','');monkeypatch.setenv('USE_TF','0');monkeypatch.setenv('OMP_NUM_THREADS','1');monkeypatch.setenv('MKL_NUM_THREADS','1')
     options=RLHFConfig(sft=SFTConfig(bf16=False,max_length=32,max_steps=1),

@@ -1,5 +1,5 @@
 """Run from the toolkit root: python examples/train_rlhf.py"""
-from alignment_toolkit import (
+from alignllm import (
     Aligner, RLHFConfig, SFTConfig, RewardModelConfig, PPOConfig,
 )
 

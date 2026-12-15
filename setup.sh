@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_NAME="${HUB_CONDA_ENV:-${ALIGNMENT_ENV_NAME:-alignment-toolkit}}"
+ENV_NAME="${HUB_CONDA_ENV:-${ALIGNMENT_ENV_NAME:-alignllm}}"
 WITH_VERL=0
 WITH_OPENRLHF=0
 
@@ -11,7 +11,7 @@ usage() {
 Usage: bash setup.sh [--all-backends] [--with-verl] [--with-openrlhf]
 
 Creates the Conda environment or supplements dependencies in an existing one.
-HUB_CONDA_ENV takes precedence over ALIGNMENT_ENV_NAME (default: alignment-toolkit).
+HUB_CONDA_ENV takes precedence over ALIGNMENT_ENV_NAME (default: alignllm).
 The default environment includes PyTorch CUDA 12.4 and the Hugging Face/TRL
 training stack. Optional backend flags install veRL or OpenRLHF as well.
 EOF
@@ -65,7 +65,7 @@ echo "[hub-stage] 5"
 echo ">>> Checking dependencies and training imports"
 conda run --no-capture-output -n "$ENV_NAME" python -m pip check
 conda run --no-capture-output -n "$ENV_NAME" \
-    python -c "import alignment_toolkit, torch, transformers, datasets, accelerate, peft, bitsandbytes; from trl import SFTTrainer, DPOTrainer, RewardTrainer, PPOTrainer; print('PyTorch:', torch.__version__); print('Transformers:', transformers.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA runtime:', torch.version.cuda)"
+    python -c "import alignllm, torch, transformers, datasets, accelerate, peft, bitsandbytes; from trl import SFTTrainer, DPOTrainer, RewardTrainer, PPOTrainer; print('PyTorch:', torch.__version__); print('Transformers:', transformers.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA runtime:', torch.version.cuda)"
 
 cat <<EOF
 

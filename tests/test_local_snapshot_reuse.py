@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from alignment_toolkit.output_paths import local_model_directory, materialize_models
+from alignllm.output_paths import local_model_directory, materialize_models
 
 
 def resolve(root, revision='main'):

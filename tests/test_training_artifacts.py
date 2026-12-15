@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from alignment_toolkit import Aligner, SFTConfig
-from alignment_toolkit import output_paths, trl_runner
+from alignllm import Aligner, SFTConfig
+from alignllm import output_paths, trl_runner
 
 
 @pytest.mark.parametrize('name,method',[('train_sft.py','sft'),('train_dpo.py','dpo'),('train_rlhf.py','rlhf')])
 def test_python_examples_need_no_arguments_and_close(monkeypatch,name,method):
-    import alignment_toolkit
+    import alignllm
     path=Path(__file__).parents[1]/'examples'/name
     calls=[]
     class ExampleAligner:
@@ -27,7 +27,7 @@ def test_python_examples_need_no_arguments_and_close(monkeypatch,name,method):
         def __exit__(self,*args):self.close()
         def train(self,**kwargs):calls.append('train');return SimpleNamespace()
         def close(self):calls.append('close')
-    monkeypatch.setattr(alignment_toolkit,'Aligner',ExampleAligner)
+    monkeypatch.setattr(alignllm,'Aligner',ExampleAligner)
     runpy.run_path(str(path),run_name='__main__')
     assert calls==['init','train','close']
     def fail(self,**kwargs):raise RuntimeError('example failure')
@@ -47,7 +47,7 @@ def test_failure_records_effective_models_without_mutating_requested_config(monk
     runner=trl_runner.TRLRunner()
     with pytest.raises(type(error)):runner.run(aligner.validate())
     path=tmp_path/'run/sft'
-    from alignment_toolkit import load_experiment
+    from alignllm import load_experiment
     config=load_experiment(path/'training_config.yaml').raw
     manifest=json.loads((path/'training_manifest.json').read_text())
     assert config['models']['base']['id']==str(base)
@@ -60,7 +60,7 @@ def test_failure_records_effective_models_without_mutating_requested_config(monk
 
 
 def test_ppo_full_reference_uses_sft_policy_not_original_base(monkeypatch,tmp_path):
-    from alignment_toolkit import RLHFConfig
+    from alignllm import RLHFConfig
     aligner=Aligner(method='rlhf',model='Org/Base',training=RLHFConfig())
     spec=aligner.validate();stage=spec.stages[-1]
     artifacts={'sft':{'model_path':str(tmp_path/'sft')},'reward_model':{'model_path':str(tmp_path/'reward_model')}}
@@ -80,7 +80,7 @@ def test_ppo_full_reference_uses_sft_policy_not_original_base(monkeypatch,tmp_pa
 
 
 def test_overwrite_cannot_remove_explicit_hf_snapshot_before_loading(tmp_path):
-    from alignment_toolkit import resolve_experiment
+    from alignllm import resolve_experiment
     cache=tmp_path/'cached-model';cache.mkdir();marker=cache/'keep';marker.write_text('weights')
     aligner=Aligner(method='sft',model={'source':'huggingface','id':'Org/Model','local_dir':str(cache)})
     config=aligner.config

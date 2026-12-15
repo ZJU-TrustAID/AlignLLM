@@ -2,8 +2,8 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-from alignment_toolkit import output_paths
-from alignment_toolkit.hub_adapter import build_experiment_config
+from alignllm import output_paths
+from alignllm.hub_adapter import build_experiment_config
 
 
 def test_hub_downloads_locally_but_plain_cli_keeps_cache(tmp_path, monkeypatch):
@@ -29,7 +29,7 @@ def test_hub_downloads_locally_but_plain_cli_keeps_cache(tmp_path, monkeypatch):
 
 
 def test_default_models_root_shares_integrated_repository(tmp_path, monkeypatch):
-    monkeypatch.setattr(output_paths, '__file__', str(tmp_path / 'alignment_toolkit/src/alignment_toolkit/output_paths.py'))
-    assert output_paths.default_models_root() == tmp_path / 'alignment_toolkit/models'
+    monkeypatch.setattr(output_paths, '__file__', str(tmp_path / 'alignllm/src/alignllm/output_paths.py'))
+    assert output_paths.default_models_root() == tmp_path / 'alignllm/models'
     (tmp_path / 'hub').mkdir()
     assert output_paths.default_models_root() == tmp_path / 'models'

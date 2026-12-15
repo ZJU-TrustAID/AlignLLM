@@ -19,18 +19,18 @@
 ### 使用 Conda（推荐）
 
 ```bash
-cd /path/to/alignment_toolkit
+cd /path/to/AlignLLM
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 脚本首次通过 `environment.yml` 创建 Python 3.11、PyTorch CUDA 12.4 环境，再安装 Transformers、Datasets、Accelerate、TRL、PEFT 和 bitsandbytes。已有环境时跳过创建，只补装项目依赖，不执行 `--prune` 清理。最后运行 `pip check`、训练组件导入检查并报告 CUDA 可用性；GPU 训练需要预先安装兼容的 NVIDIA 驱动。
 
 ### Hub 自动安装
 
-`chapter.yaml` 已声明 `setup.conda_env: alignment-toolkit`、`setup.script: setup.sh` 和 `timeout: 7200`。Hub 首次启动本章前端或执行实验时，若环境不存在，会自动运行脚本，安装成功后继续启动。前端安装日志见 `workspace/frontend_servers/alignment.log`，一次性实验的安装日志见该会话的 `run.log`。
+`chapter.yaml` 已声明 `setup.conda_env: alignllm`、`setup.script: setup.sh` 和 `timeout: 7200`。Hub 首次启动本章前端或执行实验时，若环境不存在，会自动运行脚本，安装成功后继续启动。前端安装日志见 `workspace/frontend_servers/alignment.log`，一次性实验的安装日志见该会话的 `run.log`。
 
-环境名优先读取 Hub 注入的 `HUB_CONDA_ENV`，其次读取原有的 `ALIGNMENT_ENV_NAME`，默认 `alignment-toolkit`。根目录 `setup.sh` 包含完整安装流程，是手动安装和 Hub 自动安装的统一入口。脚本无需 `conda activate`，可以从任意工作目录调用。Hub 自动安装默认仅启用 TRL 所需依赖；其他后端仍使用下方显式选项。
+环境名优先读取 Hub 注入的 `HUB_CONDA_ENV`，其次读取原有的 `ALIGNMENT_ENV_NAME`，默认 `alignllm`。根目录 `setup.sh` 包含完整安装流程，是手动安装和 Hub 自动安装的统一入口。脚本无需 `conda activate`，可以从任意工作目录调用。Hub 自动安装默认仅启用 TRL 所需依赖；其他后端仍使用下方显式选项。
 
 Hub 检测到已有环境时不会执行脚本，也不会检查缺包；需要补装或修复依赖时，手动重跑 `bash setup.sh`。安装失败的部分环境也按此处理，无需删除已有环境。安装脚本不下载训练模型或数据集，相关资源在实际运行时加载。
 
@@ -38,7 +38,7 @@ Hub 检测到已有环境时不会执行脚本，也不会检查缺包；需要�
 
 ```bash
 conda env create -f environment.yml
-conda activate alignment-toolkit
+conda activate alignllm
 python -m pip install -e '.[train,test]'
 python -m pip check
 ```
@@ -54,7 +54,7 @@ OpenRLHF 从 GitHub 安装，veRL 和 OpenRLHF 可能与其他训练框架产生
 ### 使用 Python 虚拟环境
 
 ```bash
-cd /path/to/alignment_toolkit
+cd /path/to/AlignLLM
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[train,test]'
@@ -62,14 +62,14 @@ python -m pip install -e '.[train,test]'
 
 Python 虚拟环境可以安装训练 Python 包，但不会安装 NVIDIA 驱动或 Conda 的 CUDA runtime；GPU 用户建议使用上面的 Conda 脚本。
 
-安装后可使用 `alignment` 命令，也可用 `python -m alignment_toolkit.cli` 调用同一个入口。
+安装后可使用 `alignment` 命令，也可用 `python -m alignllm.cli` 调用同一个入口。
 
 ## 2. 打开训练控制台
 
 项目内提供可直接启动真实训练的控制台：
 
 ```bash
-conda activate alignment-toolkit
+conda activate alignllm
 python web_demo/server.py --host 127.0.0.1 --port 8768
 ```
 
@@ -113,7 +113,7 @@ RLHF 示例最后输出 `dry-run ok: 3 stage(s)`。`resolve` 和 `dry-run` 只�
 在当前目录启动 Python，或将以下代码保存为脚本运行：
 
 ```python
-from alignment_toolkit import AlignmentExperiment, load_experiment
+from alignllm import AlignmentExperiment, load_experiment
 
 spec = load_experiment("configs/experiments/rlhf.yaml")
 experiment = AlignmentExperiment(spec)
@@ -220,7 +220,7 @@ RLHF 配置按以下顺序运行：SFT → Reward Model → PPO。每个阶段�
 Python API 也可以直接使用 TRL runner：
 
 ```python
-from alignment_toolkit import AlignmentExperiment, TRLRunner, load_experiment
+from alignllm import AlignmentExperiment, TRLRunner, load_experiment
 
 
 experiment = AlignmentExperiment(
@@ -273,7 +273,7 @@ alignment evaluate --config configs/experiments/rlhf.yaml \
 python -m pytest -q
 ```
 
-- 找不到 `alignment`：确认安装与运行使用同一 Python 环境，或使用 `python -m alignment_toolkit.cli`。
+- 找不到 `alignment`：确认安装与运行使用同一 Python 环境，或使用 `python -m alignllm.cli`。
 - 找不到数据或评估配置：新实验优先使用 YAML 内嵌的 `datasets` 和 `evaluation.suites`；旧配置中的 `datasets.registry` 和 `evaluation.registry` 会相对于对应 YAML 文件解析。
 - `evaluate` 提示 backend 未实现：当前默认是本地 `refusal_heuristic`；配置为 `rewardbench` 等名称只代表预留适配点。
 - `alignment train` 报缺少依赖：执行 `python -m pip install -e '.[train]'`，并确认当前 Python 与安装依赖的环境一致。

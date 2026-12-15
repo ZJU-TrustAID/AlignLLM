@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from alignment_toolkit import hub_adapter, lang, trl_runner
+from alignllm import hub_adapter, lang, trl_runner
 from test_console import server, PAYLOAD
 from test_hub_adapter import make_hub_config
 

@@ -48,7 +48,7 @@ alignment train --config examples/local/train_rlhf.yaml
 Python 可读取相同 YAML：
 
 ```python
-from alignment_toolkit import Aligner
+from alignllm import Aligner
 
 def show_log(event):
     print(event["line"], flush=True)

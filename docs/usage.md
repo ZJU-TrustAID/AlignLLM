@@ -4,7 +4,7 @@
 
 ```bash
 bash setup.sh
-conda activate alignment-toolkit
+conda activate alignllm
 ```
 
 脚本默认准备 PyTorch、Transformers、TRL、PEFT 等训练依赖并自检。终端的应用提示与训练阶段统一使用英文，网页支持中英文切换，模型与数据原文不翻译。
@@ -58,8 +58,8 @@ output_dir: outputs/my_sft
 ### 显式 method 与阶段配置
 
 ```python
-from alignment_toolkit import Aligner
-from alignment_toolkit.configs import SFTConfig
+from alignllm import Aligner
+from alignllm.configs import SFTConfig
 
 
 def show_log(event):
@@ -95,8 +95,8 @@ DPO 使用偏好数据，通过 `DPOConfig(beta=0.1, learning_rate=1e-5, ...)` �
 ### RLHF 三阶段独立参数
 
 ```python
-from alignment_toolkit import Aligner
-from alignment_toolkit.configs import SFTConfig, RewardModelConfig, PPOConfig, RLHFConfig
+from alignllm import Aligner
+from alignllm.configs import SFTConfig, RewardModelConfig, PPOConfig, RLHFConfig
 
 aligner = Aligner(
     method="rlhf",
