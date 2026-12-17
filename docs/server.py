@@ -29,13 +29,6 @@ from alignllm import release_metadata
 from alignllm.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
 
 
-def _loopback_origin_ok(origin: str) -> bool:
-    if not origin or release_metadata.trusted_origin(origin):
-        return True
-    parsed = urlsplit(origin)
-    return parsed.scheme in ("http", "https") and parsed.hostname in ("127.0.0.1", "localhost")
-
-
 def _run_one_click_update(component: str, install_id: str) -> dict:
     if not UPDATE_SCRIPT.is_file():
         return {"ok": False, "error": "UPDATER_MISSING", "message": tr("msg.missing.scripts.one.click.update.py")}
@@ -634,7 +627,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get("X-TrustLLM-Update", "") != "1":
                     self.send_content(json.dumps({"error": tr("msg.start.updates.from.the.toolkit.page")}, ensure_ascii=False), "application/json; charset=utf-8", 403)
                     return
-                if not _loopback_origin_ok(self.headers.get("Origin", "")):
+                if not release_metadata.update_origin_ok(self.headers.get("Origin"), self.headers.get("Host")):
                     self.send_content(json.dumps({"error": tr("msg.cross.site.update.requests.are.not.accepted")}, ensure_ascii=False), "application/json; charset=utf-8", 403)
                     return
                 if TRAINING.status().get("status") in {"running", "stopping"}:
