@@ -193,7 +193,11 @@ def show_log(event):
 def main():
     config = Config(
         yaml_path=Path(__file__).with_name("train_rlhf.yaml"),
-        training={"ppo": {"kl_coef": 0.05}},
+        training={
+            "ppo": {
+                "kl_coef": 0.05,
+            },
+        },
         gpus=[4, 5],
         output_dir="outputs/python_rlhf",
     )

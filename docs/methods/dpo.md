@@ -101,7 +101,9 @@ def show_log(event):
 def main():
     config = Config(
         yaml_path=Path(__file__).with_name("train_dpo.yaml"),
-        training={"beta": 0.1},
+        training={
+            "beta": 0.1,
+        },
         gpus=[4, 5],
         output_dir="outputs/python_dpo",
     )

@@ -73,6 +73,12 @@ Resolve expands the configuration; dry-run also reports stage count. Neither val
 
 Use `Config(yaml_path="examples/train_sft.yaml")` to load the YAML unchanged. Pass only the fields you want to override in the same call.
 
+Each example runs independently. Choose one and adjust the GPU indices to match your system. Use `gpus=[]` to inherit the visible devices.
+
+#### SFT
+
+Only the LoRA rank `r` changes within the LoRA settings. The other LoRA values come from the YAML.
+
 ```python
 from alignllm import Config, Aligner
 
@@ -84,7 +90,13 @@ def show_log(event):
 config = Config(
     yaml_path="examples/train_sft.yaml",
     model="Qwen/Qwen2.5-0.5B-Instruct",
-    training={"learning_rate": 1e-5, "epochs": 3, "lora": {"r": 32}},
+    training={
+        "learning_rate": 1e-5,
+        "epochs": 3,
+        "lora": {
+            "r": 32,
+        },
+    },
     gpus=[0],
     output_dir="outputs/python_sft",
 )
@@ -95,7 +107,76 @@ print(result.model_path)
 aligner.close()
 ```
 
-Within LoRA, only the rank changes. The scale, dropout and target modules come from the YAML. Use `gpus=[]` to inherit the visible devices. Passing a stage object directly to `Aligner(training=...)` still replaces the whole stage. See [configuration precedence](docs/training-options.md#5-yamlpython-和网页的优先级).
+#### DPO
+
+Use `beta` to tune preference optimization. To continue from SFT, set `model` to the `result.model_path` returned by the SFT run.
+
+```python
+from alignllm import Config, Aligner
+
+
+def show_log(event):
+    print(event["line"], flush=True)
+
+
+config = Config(
+    yaml_path="examples/train_dpo.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={
+        "learning_rate": 5e-6,
+        "epochs": 2,
+        "beta": 0.2,
+    },
+    gpus=[0],
+    output_dir="outputs/python_dpo",
+)
+
+aligner = Aligner(config=config)
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
+```
+
+#### RLHF
+
+Override the SFT epoch count, the reward model learning rate and two PPO settings. Each stage keeps its LoRA configuration.
+
+```python
+from alignllm import Config, Aligner
+
+
+def show_log(event):
+    print(event["line"], flush=True)
+
+
+config = Config(
+    yaml_path="examples/train_rlhf.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={
+        "sft": {
+            "epochs": 2,
+        },
+        "reward": {
+            "learning_rate": 5e-6,
+        },
+        "ppo": {
+            "kl_coef": 0.1,
+            "total_episodes": 32,
+        },
+    },
+    gpus=[0, 1],
+    output_dir="outputs/python_rlhf",
+)
+
+aligner = Aligner(config=config)
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
+```
+
+#### Standalone scripts
+
+Passing a stage object directly to `Aligner(training=...)` still replaces that entire stage. See [configuration precedence](docs/training-options.md#5-yamlpython-和网页的优先级).
 
 Three scripts take no runtime arguments; edit the code before running:
 

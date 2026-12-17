@@ -57,6 +57,12 @@ output_dir: outputs/my_sft
 
 ### 从 YAML 加载并逐项覆盖
 
+三个示例可独立运行，任选一个即可。请按实际设备调整 GPU 编号，或使用 `gpus=[]` 继承当前可见设备。
+
+#### SFT
+
+仅覆盖 LoRA 的秩 `r`，其余 LoRA 参数沿用 YAML。
+
 ```python
 from alignllm import Config, Aligner
 
@@ -68,9 +74,82 @@ def show_log(event):
 config = Config(
     yaml_path="examples/train_sft.yaml",
     model="Qwen/Qwen2.5-0.5B-Instruct",
-    training={"learning_rate": 1e-5, "epochs": 3, "lora": {"r": 32}},
+    training={
+        "learning_rate": 1e-5,
+        "epochs": 3,
+        "lora": {
+            "r": 32,
+        },
+    },
     gpus=[0],
     output_dir="outputs/python_sft",
+)
+
+aligner = Aligner(config=config)
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
+```
+
+#### DPO
+
+通过 `beta` 调整偏好优化强度。若要接着 SFT 训练，可将 `model` 改为 SFT 返回的 `result.model_path`。
+
+```python
+from alignllm import Config, Aligner
+
+
+def show_log(event):
+    print(event["line"], flush=True)
+
+
+config = Config(
+    yaml_path="examples/train_dpo.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={
+        "learning_rate": 5e-6,
+        "epochs": 2,
+        "beta": 0.2,
+    },
+    gpus=[0],
+    output_dir="outputs/python_dpo",
+)
+
+aligner = Aligner(config=config)
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
+```
+
+#### RLHF
+
+分别覆盖 SFT 的训练轮数、奖励模型的学习率和 PPO 的两个参数。各阶段的 LoRA 配置保持不变。
+
+```python
+from alignllm import Config, Aligner
+
+
+def show_log(event):
+    print(event["line"], flush=True)
+
+
+config = Config(
+    yaml_path="examples/train_rlhf.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={
+        "sft": {
+            "epochs": 2,
+        },
+        "reward": {
+            "learning_rate": 5e-6,
+        },
+        "ppo": {
+            "kl_coef": 0.1,
+            "total_episodes": 32,
+        },
+    },
+    gpus=[0, 1],
+    output_dir="outputs/python_rlhf",
 )
 
 aligner = Aligner(config=config)

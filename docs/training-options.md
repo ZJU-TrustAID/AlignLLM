@@ -99,9 +99,16 @@ def show_log(event):
 config = Config(
     yaml_path="examples/train_rlhf.yaml",
     training={
-        "sft": {"epochs": 2},
-        "reward": {"learning_rate": 1e-5},
-        "ppo": {"kl_coef": 0.1, "total_episodes": 32},
+        "sft": {
+            "epochs": 2,
+        },
+        "reward": {
+            "learning_rate": 5e-6,
+        },
+        "ppo": {
+            "kl_coef": 0.1,
+            "total_episodes": 32,
+        },
     },
     gpus=[0, 1],
     output_dir="outputs/rlhf_python_override",
