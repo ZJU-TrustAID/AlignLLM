@@ -32,6 +32,7 @@ __all__ = [
 
 __version__ = "1.0.4"
 
+from .yaml_config import Config
 from .aligner import Aligner, TrainingResult, TrainingCancelled
 from .configs import SFTConfig, DPOConfig, RewardModelConfig, PPOConfig, RLHFConfig
-__all__ += ["Aligner", "TrainingResult", "TrainingCancelled", "SFTConfig", "DPOConfig", "RewardModelConfig", "PPOConfig", "RLHFConfig"]
+__all__ += ["Config", "Aligner", "TrainingResult", "TrainingCancelled", "SFTConfig", "DPOConfig", "RewardModelConfig", "PPOConfig", "RLHFConfig"]

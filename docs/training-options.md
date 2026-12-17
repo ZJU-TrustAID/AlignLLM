@@ -84,35 +84,36 @@ training:
 
 ## 5. YAML、Python 和网页的优先级
 
-Python 显式参数 > YAML > 配置类默认值。例如仅覆盖已有 RLHF 配置的 PPO：
+`Config(yaml_path=...)` 读取 YAML 后逐层合并字典。只修改指定的键，列表和标量整体替换，显式的 `0`、`False`、`None` 和空列表都会保留。修改仅在内存中生效。YAML 中的相对路径以 YAML 文件所在目录为基准，Python 传入的路径以创建 `Config` 时的工作目录为基准。用 `config.to_dict()` 查看合并后的副本，创建训练器时再校验并补全默认值。
+
+Python 显式参数 > YAML > 配置类默认值。以下示例分别调整 RLHF 三个阶段中的部分参数。
 
 ```python
-from alignllm import Aligner, RLHFConfig, PPOConfig
+from alignllm import Config, Aligner
 
 
 def show_log(event):
     print(event["line"], flush=True)
 
 
-aligner = Aligner(
-    config="examples/train_rlhf.yaml",
-    training=RLHFConfig(
-        ppo=PPOConfig(
-            learning_rate=3e-6,
-            kl_coef=0.1,
-            lora={"r": 16, "lora_alpha": 32,
-                  "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
-        )
-    ),
+config = Config(
+    yaml_path="examples/train_rlhf.yaml",
+    training={
+        "sft": {"epochs": 2},
+        "reward": {"learning_rate": 1e-5},
+        "ppo": {"kl_coef": 0.1, "total_episodes": 32},
+    },
+    gpus=[0, 1],
     output_dir="outputs/rlhf_python_override",
 )
 
+aligner = Aligner(config=config)
 result = aligner.train(on_event=show_log)
 print(result.model_path)
 aligner.close()
 ```
 
-这里 SFT、Reward 沿用 YAML，PPO 阶段由新对象**整体替换**。新 PPO 对象未写的字段使用其默认值，不保留旧阶段中的未显式参数；例如不写 lora 会变为全量训练。0、False 和空 GPU 列表等显式参数不会被忽略。
+这里修改 SFT 的轮数、奖励模型的学习率和 PPO 的两个参数。各阶段的 LoRA 设置沿用 YAML。直接向 `Aligner` 传入 `SFTConfig`、`DPOConfig` 或 `RLHFConfig` 中的阶段对象仍会整体替换相应阶段。
 
 `method` 必须与配置对象或已有 pipeline 对应；不会把 SFT 数据和参数静默转成 DPO。`aligner.config` 可检查生效配置，`save_config(path)` 保存解析结果。`reference_model` 只用于 DPO，高层 RLHF 使用 SFT 参考。
 

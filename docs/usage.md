@@ -55,6 +55,30 @@ output_dir: outputs/my_sft
 
 ## 3. Python 调用
 
+### 从 YAML 加载并逐项覆盖
+
+```python
+from alignllm import Config, Aligner
+
+
+def show_log(event):
+    print(event["line"], flush=True)
+
+
+config = Config(
+    yaml_path="examples/train_sft.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={"learning_rate": 1e-5, "epochs": 3, "lora": {"r": 32}},
+    gpus=[0],
+    output_dir="outputs/python_sft",
+)
+
+aligner = Aligner(config=config)
+result = aligner.train(on_event=show_log)
+print(result.model_path)
+aligner.close()
+```
+
 ### 显式 method 与阶段配置
 
 ```python

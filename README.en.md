@@ -71,38 +71,31 @@ Resolve expands the configuration; dry-run also reports stage count. Neither val
 
 ### Python API
 
-Instantiate `Aligner` and its method-specific configuration, for example SFT:
+Use `Config(yaml_path="examples/train_sft.yaml")` to load the YAML unchanged. Pass only the fields you want to override in the same call.
 
 ```python
-from alignllm import Aligner, SFTConfig
+from alignllm import Config, Aligner
 
 
 def show_log(event):
     print(event["line"], flush=True)
 
 
-aligner = Aligner(
-    method="sft",
-    model="Qwen/Qwen2.5-7B-Instruct",
-    dataset="ultrachat_sft",
-    training=SFTConfig(
-        learning_rate=2e-5,
-        epochs=1,
-        lora={"r": 16, "lora_alpha": 32,
-              "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
-    ),
-    gpus=[],
+config = Config(
+    yaml_path="examples/train_sft.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={"learning_rate": 1e-5, "epochs": 3, "lora": {"r": 32}},
+    gpus=[0],
     output_dir="outputs/python_sft",
 )
 
+aligner = Aligner(config=config)
 result = aligner.train(on_event=show_log)
 print(result.model_path)
 aligner.close()
 ```
 
-An empty GPU list inherits the parent process's visible devices; a nonempty list selects physical GPUs. DPO uses `DPOConfig(beta=...)`; RLHF uses `RLHFConfig(sft=..., reward=..., ppo=...)`. The explicit method must match configuration types and data roles.
-
-`Aligner(config="examples/train_rlhf.yaml")` loads a complete YAML. Explicit Python arguments override YAML. A supplied stage object replaces that stage's entire configuration; unspecified fields use the new object's defaults. See [configuration precedence](docs/training-options.md#5-yamlpython-和网页的优先级), including the default full/LoRA distinction.
+Within LoRA, only the rank changes. The scale, dropout and target modules come from the YAML. Use `gpus=[]` to inherit the visible devices. Passing a stage object directly to `Aligner(training=...)` still replaces the whole stage. See [configuration precedence](docs/training-options.md#5-yamlpython-和网页的优先级).
 
 Three scripts take no runtime arguments; edit the code before running:
 

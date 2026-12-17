@@ -57,7 +57,7 @@ python examples/train_dpo.py
 python examples/train_rlhf.py
 ```
 
-三个独立脚本直接实例化 `Aligner`，调用 `aligner.close()` 释放资源。模型、数据、GPU、参数与输出目录都写在脚本内，使用前直接修改：
+三个独立脚本通过 `Config(yaml_path=...)` 读取同名 YAML，再向 `Aligner` 传入配置。模型和数据集沿用 YAML，脚本单独指定 GPU 和输出目录。任务结束后调用 `aligner.close()` 释放资源。
 
 - [SFT 示例](../examples/train_sft.py)
 - [DPO 示例](../examples/train_dpo.py)

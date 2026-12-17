@@ -86,11 +86,12 @@ resolve / dry-run 不加载模型、不训练，也不验证下载权限、数�
 
 ## 5. 等价 Python 与无参脚本
 
-下面直接实例化配置对象，使用单独的 Python 输出目录。修改代码后运行，无需 `--task` 参数：
+示例从脚本同目录下的 `train_dpo.yaml` 加载配置。可在 `Config` 中单独修改参数，其余字段沿用 YAML。
 
 ```python
-"""Run from the toolkit root: python examples/train_dpo.py"""
-from alignllm import Aligner, DPOConfig
+from pathlib import Path
+
+from alignllm import Config, Aligner
 
 
 def show_log(event):
@@ -98,33 +99,22 @@ def show_log(event):
 
 
 def main():
-    model = 'Qwen/Qwen2.5-7B-Instruct'
-    dataset = 'ultrafeedback_dpo'
-    gpus = [4, 5]
-    training = DPOConfig(
-        beta=0.1,
-        learning_rate=1e-5,
-        epochs=1,
-        batch_size=1,
-        gradient_accumulation_steps=1,
-        max_length=512,
-        lora={
-            'r': 16, 'lora_alpha': 32, 'lora_dropout': 0.05,
-            'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj'],
-        },
+    config = Config(
+        yaml_path=Path(__file__).with_name("train_dpo.yaml"),
+        training={"beta": 0.1},
+        gpus=[4, 5],
+        output_dir="outputs/python_dpo",
     )
-    aligner = Aligner(
-        method='dpo', model=model, dataset=dataset, training=training,
-        gpus=gpus, output_dir='outputs/python_dpo',
-    )
-
-    result = aligner.train(on_event=show_log)
-    print(result)
-    aligner.close()
-    return result
+    aligner = Aligner(config=config)
+    try:
+        result = aligner.train(on_event=show_log)
+        print(result.model_path)
+        return result
+    finally:
+        aligner.close()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
 ```
 
@@ -132,7 +122,7 @@ if __name__ == '__main__':
 python examples/train_dpo.py
 ```
 
-脚本显式选择物理 4 / 5 号卡，YAML 的空列表继承当前可见卡；运行前改成实际设备。算法参数保持对应，但输出目录有意区分。Python 显式参数优先于 YAML；传入阶段对象会整体替换对应组，未写字段采用对象默认值。训练结束后调用 `aligner.close()` 释放资源。`on_event` 接收实际日志，另一个线程可调用 `cancel()`。
+脚本显式选择物理 4 / 5 号卡，YAML 的空列表继承当前可见卡；运行前改成实际设备。算法参数保持对应，但输出目录有意区分。`Config` 中的嵌套字典仅覆盖指定字段。训练结束后调用 `aligner.close()` 释放资源。`on_event` 接收实际日志，另一个线程可调用 `cancel()`。
 
 ## 6. 模型产物与结果检查
 

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from .yaml_config import Config
 from .public_config import UNSET,normalize,model_ref,infer_method,training_config,gpu_ids
 
 _PROCESS_TYPE=subprocess.Popen
@@ -36,11 +37,14 @@ class Aligner:
         from .config import load_yaml,resolve_experiment
         from .paths import config_paths
         caller=Path.cwd()
-        if isinstance(config,(str,Path)):
+        if isinstance(config, Config):
+            self._path = config.yaml_path
+            raw = config.to_dict()
+        elif isinstance(config,(str,Path)):
             self._path=Path(config).expanduser().resolve();raw=load_yaml(self._path)
         elif config is None or isinstance(config,dict):
             self._path=Path.cwd()/'<memory>';raw=deepcopy(config or {})
-        else:raise TypeError('config must be YAML or a mapping')
+        else:raise TypeError('config must be a Config, YAML path or mapping')
         if model is not UNSET:
             model=config_paths({'models':{'base':model_ref(model)}},caller)['models']['base']
         if reference_model is not UNSET:

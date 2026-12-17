@@ -19,13 +19,17 @@ def test_python_examples_need_no_arguments_and_close(monkeypatch,name,method):
     calls=[]
     class ExampleAligner:
         def __init__(self,**kwargs):
-            assert kwargs['method']==method
-            assert kwargs['gpus']==[4,5]
-            assert kwargs['training'].method==method
+            config = kwargs['config']
+            assert isinstance(config, alignllm.Config)
+            assert config.yaml_path == path.with_suffix('.yaml')
+            resolved = Aligner(config=config)
+            assert resolved.method == method
+            assert resolved.config['gpus'] == [4, 5]
+            assert all(stage.training['lora'] for stage in resolved.validate().stages)
             calls.append('init')
         def __enter__(self):return self
         def __exit__(self,*args):self.close()
-        def train(self,**kwargs):calls.append('train');return SimpleNamespace()
+        def train(self,**kwargs):calls.append('train');return SimpleNamespace(model_path='model')
         def close(self):calls.append('close')
     monkeypatch.setattr(alignllm,'Aligner',ExampleAligner)
     runpy.run_path(str(path),run_name='__main__')

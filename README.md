@@ -73,40 +73,33 @@ resolve 展开最终配置，dry-run 另外报告阶段数；它们不验证远�
 
 ### Python 接口调用
 
-直接通过 `Aligner` 和对应配置对象调用，例如 SFT：
+使用 `Config(yaml_path="examples/train_sft.yaml")` 可直接沿用 YAML 配置。需要调整参数时，在同一次调用中写出要修改的字段。
 
 ```python
-from alignllm import Aligner, SFTConfig
+from alignllm import Config, Aligner
 
 
 def show_log(event):
     print(event["line"], flush=True)
 
 
-aligner = Aligner(
-    method="sft",
-    model="Qwen/Qwen2.5-7B-Instruct",
-    dataset="ultrachat_sft",
-    training=SFTConfig(
-        learning_rate=2e-5,
-        epochs=1,
-        lora={"r": 16, "lora_alpha": 32,
-              "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
-    ),
-    gpus=[],
+config = Config(
+    yaml_path="examples/train_sft.yaml",
+    model="Qwen/Qwen2.5-0.5B-Instruct",
+    training={"learning_rate": 1e-5, "epochs": 3, "lora": {"r": 32}},
+    gpus=[0],
     output_dir="outputs/python_sft",
 )
 
+aligner = Aligner(config=config)
 result = aligner.train(on_event=show_log)
 print(result.model_path)
 aligner.close()
 ```
 
-`gpus: []` 继承启动进程可见设备；非空列表使用实际物理卡。DPO 使用 `DPOConfig(beta=...)`，RLHF 使用 `RLHFConfig(sft=..., reward=..., ppo=...)`。显式 `method` 必须与配置类型和数据角色匹配。
+LoRA 只修改了秩 `r`，其余字段如 `lora_alpha`、`lora_dropout` 和 `target_modules` 均沿用 YAML。使用 `gpus=[]` 可继承当前可见设备。直接向 `Aligner(training=...)` 传入阶段对象仍会整体替换该阶段。详见[配置优先级](docs/training-options.md#5-yamlpython-和网页的优先级)。
 
-也可以用 `Aligner(config="examples/train_rlhf.yaml")` 一键读取 YAML。Python 显式参数优先于 YAML；传入阶段对象整体替换对应阶段，未写字段采用新对象默认值。优先级和默认 LoRA 行为见[通用配置](docs/training-options.md#5-yamlpython-和网页的优先级)。
-
-三个无参示例直接在代码中配置，修改后运行：
+三个无参脚本分别读取同名 YAML，可直接运行。
 
 ```bash
 python examples/train_sft.py
