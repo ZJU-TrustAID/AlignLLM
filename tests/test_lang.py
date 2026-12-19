@@ -98,6 +98,41 @@ def test_http_languages_are_isolated(http_service, monkeypatch):
             assert response.status == 200
 
 
+def test_web_local_model_checks(http_service, tmp_path):
+    payload = {**PAYLOAD, 'model_source': 'local', 'model': './models/base'}
+    directory = tmp_path / 'models/base'
+    endpoint = '/api/train/validate?lang=zh'
+    status, report = call(http_service, endpoint, payload)
+    assert status == 200 and not report['ok'] and len(report['checks']) == 1
+    assert str(directory) in report['checks'][0]['name']
+    assert not directory.exists()
+    directory.mkdir(parents=True)
+    (directory / 'config.json').write_text('{}')
+    report = call(http_service, endpoint, payload)[1]
+    assert not report['ok']
+    assert [check['ok'] for check in report['checks']] == [True, True, False]
+    assert 'tokenizer_config.json' in report['checks'][-1]['name']
+    (directory / 'tokenizer_config.json').write_text('{}')
+    assert call(http_service, endpoint, payload)[1]['ok']
+
+
+def test_web_hf_snapshot_is_informational(http_service, tmp_path, monkeypatch):
+    root = tmp_path / 'shared'
+    monkeypatch.setenv('TRUSTLLM_MODELS_ROOT', str(root))
+    endpoint = '/api/train/validate?lang=en'
+    report = call(http_service, endpoint, PAYLOAD)[1]
+    assert report['ok'] and not root.exists()
+    assert str(root / 'test/model') in report['checks'][-1]['name']
+    legacy = root / 'model'
+    legacy.mkdir(parents=True)
+    for filename in ('config.json', 'tokenizer_config.json', 'tokenizer.json'):
+        (legacy / filename).write_text('{"test": true}')
+    (legacy / 'model.safetensors').write_bytes(b'test')
+    report = call(http_service, endpoint, PAYLOAD)[1]
+    assert report['ok'] and str(legacy) in report['checks'][-1]['name']
+    assert call(http_service, endpoint, {**PAYLOAD, 'model': 'bad/id/format'})[0] == 400
+
+
 def test_job_keeps_submission_language(http_service, monkeypatch):
     captures = []
     class Process:

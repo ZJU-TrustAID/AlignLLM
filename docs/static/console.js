@@ -174,6 +174,7 @@ function renderControls() {
 }
 function setWorkflow(next) {
   workflow = next;
+  $('action-message').textContent = '';
   document.querySelectorAll('[data-workflow]').forEach(button => {
     button.classList.toggle('active', button.dataset.workflow === workflow);
     button.setAttribute('aria-pressed', String(button.dataset.workflow === workflow));
@@ -282,7 +283,20 @@ async function perform(action) {
   try {
     const result = await api(`api/train/${action}`, action === 'stop' ? {} : payload());
     if (action === 'validate') {
-      $('action-message').textContent = `${t("ui.configuration.valid")}${result.stages.length}${t("ui.stage.s")}`;
+      const message = $('action-message');
+      message.textContent = `${t("ui.configuration.valid")}${result.stages.length}${t("ui.stage.s")}`;
+      if (result.ok === false) {
+        const summary = document.createElement('span');
+        summary.className = 'check-failed';
+        summary.textContent = t("ui.configuration.validation.failed");
+        message.replaceChildren(summary);
+      }
+      for (const check of result.checks || []) {
+        const line = document.createElement('span');
+        line.className = check.ok ? 'check-ok' : 'check-failed';
+        line.textContent = `${check.ok ? '✓' : '✗'} ${check.name}`;
+        message.append(line);
+      }
     } else {
       job = result;
       $('action-message').textContent = '';
@@ -343,7 +357,7 @@ function renderModelOptions(models) {
       $('model').value = item.path;
       box.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
-      showPreview();
+      $('model').dispatchEvent(new Event('change', {bubbles:true}));
     });
     box.append(option);
   }

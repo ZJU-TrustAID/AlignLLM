@@ -173,6 +173,11 @@ class TrainingManager:
         run_dir = PROJECT_ROOT / ".runs" / job_id
         run_dir.mkdir(parents=True, exist_ok=True)
         config = build_training_config(payload, job_id)
+        base = config['models']['base']
+        if base['source'] == 'local':
+            errors = [check['name'] for check in model_checks(base) if not check['ok']]
+            if errors:
+                raise ValueError('; '.join(errors))
         destination = Path(config['output']['root']) / config['pipeline']['name']
         if destination.exists() and not destination.is_dir():
             raise ValueError(tr("msg.the.output.path.must.be.a.directory"))
@@ -268,6 +273,29 @@ def _model_ref(payload: dict) -> dict:
         from alignllm.paths import local_path
         result["cache_dir"] = str(local_path(payload["cache_dir"],PROJECT_ROOT))
     return result
+
+
+def model_checks(model: dict) -> list[dict]:
+    if model['source'] == 'huggingface':
+        from alignllm.model_snapshot import find_local_snapshot
+
+        repo = model['id']
+        target = Path(model['local_dir'])
+        found = find_local_snapshot(repo, target, model.get('revision'))
+        return [
+            {'ok': True, 'name': tr('validation.repo_format', repo=repo)},
+            {'ok': True, 'name': tr('validation.snapshot_local' if found else 'validation.snapshot_pending',
+                                    path=found or target)},
+        ]
+
+    directory = Path(model['id'])
+    if not directory.is_dir():
+        return [{'ok': False, 'name': tr('validation.directory_missing', path=directory)}]
+    checks = [{'ok': True, 'name': tr('validation.directory_exists', path=directory)}]
+    for filename in ('config.json', 'tokenizer_config.json'):
+        present = (directory / filename).is_file()
+        checks.append({'ok': present, 'name': filename if present else tr('validation.file_missing', file=filename)})
+    return checks
 
 
 def _dataset_ref(payload: dict, key: str, default_id: str, default_split: str) -> dict:
@@ -664,7 +692,9 @@ class Handler(BaseHTTPRequestHandler):
                 temp_path.parent.mkdir(parents=True, exist_ok=True)
                 temp_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
                 spec = load_experiment(temp_path)
-                self.send_content(json.dumps({"ok": True, "stages": [stage.stage_id for stage in spec.stages],
+                checks = model_checks(config['models']['base'])
+                self.send_content(json.dumps({"ok": all(check['ok'] for check in checks), "checks": checks,
+                                              "stages": [stage.stage_id for stage in spec.stages],
                                               "config_path":str(temp_path)}, ensure_ascii=False), "application/json; charset=utf-8")
                 return
             if parsed.path == "/api/train/start":
