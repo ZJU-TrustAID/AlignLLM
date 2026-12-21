@@ -18,6 +18,7 @@ import json
 import sys
 import traceback
 from .lang import tr
+from .device_inventory import single_device_options
 from pathlib import Path
 from typing import Any
 
@@ -108,6 +109,9 @@ def build_experiment_config(config: dict[str, Any], output_dir: Path) -> dict[st
         "save_strategy": "no",
         "report_to": [],
     }
+    common_device = config.get('common', {}).get('device')
+    device = common_device if common_device in ('mps', 'cpu') else 'auto'
+    common_training.update(single_device_options(device))
     seed = config.get("common", {}).get("seed")
     if seed not in (None, ""):
         common_training["seed"] = int(seed)
@@ -189,6 +193,7 @@ def build_experiment_config(config: dict[str, Any], output_dir: Path) -> dict[st
 
     return {
         "version": 2,
+        "device": device,
         "experiment": {"name": "hub_alignment"},
         "models": models,
         "datasets": datasets,
@@ -327,7 +332,8 @@ def run_training(config: dict[str, Any], output_dir: Path, *, dry_run: bool = Fa
     from alignllm.pipeline import AlignmentExperiment
 
     print(tr("msg.hub.adapter.starting.training.workflow.model", p0=workflow, p1=_model_string(config)), flush=True)
-    AlignmentExperiment(spec, runner=TRLRunner()).run()
+    runner = TRLRunner()
+    AlignmentExperiment(spec, runner=runner).run()
 
     artifacts = {stage.stage_id: str(Path(spec.output["root"]) / spec.name / stage.stage_id)
                  for stage in spec.stages}
@@ -342,6 +348,7 @@ def run_training(config: dict[str, Any], output_dir: Path, *, dry_run: bool = Fa
             model_name_or_path=str(Path(spec.output["root"]) / spec.name / spec.stages[-1].stage_id),
             profile={"name": spec.evaluation.get("profile", "safety_alignment"), "suites": suites},
             output_dir=eval_dir,
+            device=runner.device if runner.device != 'auto' else None,
             max_samples=int(params.get("eval_max_samples") or 32),
         )
         artifacts["evaluation"] = str(eval_dir / "summary.json")

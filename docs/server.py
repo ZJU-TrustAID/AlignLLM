@@ -25,7 +25,7 @@ REPO_ROOT = next((parent for parent in Path(__file__).resolve().parents if (pare
 UPDATE_SCRIPT = REPO_ROOT / "scripts" / "one_click_update.py"
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 from alignllm import release_metadata
-from alignllm.device_inventory import check_selection, inventory
+from alignllm.device_inventory import check_selection, inventory, single_device_options, training_device
 
 from alignllm.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
 
@@ -221,6 +221,7 @@ class TrainingManager:
                 "status": "running",
                 "pid": process.pid,
                 "gpus": gpu_ids,
+                "device": config['device'],
                 "workflow": payload.get("workflow"),
                 "config_path": str(config_path),
                 "run_dir": str(run_dir),
@@ -444,13 +445,17 @@ def build_training_config(payload: dict, job_id: str) -> dict:
         output_dir = (PROJECT_ROOT / Path(requested).expanduser()).resolve()
         if output_dir == model_dir or output_dir in model_dir.parents:
             raise ValueError(tr("msg.the.output.directory.cannot.overwrite.the.base.model.or.its.paren"))
+    gpus = [int(value) for value in payload.get('gpus', [])]
+    device = training_device(payload.get('device', 'auto'), gpus)
     for stage in stages:
+        stage['training'].update(single_device_options(device))
         stage['training']['overwrite_output_dir'] = True
         stage['training']['output_dir'] = str(output_dir / stage['id'] if len(stages) > 1 else output_dir)
     final_stage = stages[-1]['id']
     return {
         "version": 2,
-        "gpus": [int(value) for value in payload.get("gpus", [])],
+        "gpus": gpus,
+        "device": device,
         "experiment": {"name": f"console_{job_id}"},
         "models": {"base": model, **({"policy": model, "reference": model} if workflow == "dpo" else {})},
         "datasets": datasets,

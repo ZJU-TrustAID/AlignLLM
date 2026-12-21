@@ -9,6 +9,45 @@ from alignllm import device_inventory as devices
 CARDS = '02:00.0, GPU-bbbb, L40, 0, 46080, 5\n01:00.0, GPU-aaaa, RTX, 5000, 16000, N/A\n'
 
 
+def test_mps_is_verified_in_the_worker(monkeypatch):
+    from unittest.mock import Mock
+
+    torch = Mock()
+    monkeypatch.setitem(devices.sys.modules, 'torch', torch)
+    monkeypatch.setattr(devices.sys, 'platform', 'darwin')
+    torch.backends.mps.is_available.return_value = False
+    assert devices.resolve_training_device('auto') == 'cpu'
+    with pytest.raises(ValueError, match='MPS'):
+        devices.resolve_training_device('mps')
+    torch.backends.mps.is_available.return_value = True
+    assert devices.resolve_training_device('auto') == devices.resolve_training_device('mps') == 'mps'
+    assert devices.resolve_training_device('cpu') == 'cpu'
+
+
+@pytest.mark.parametrize('workflow', ['sft', 'dpo', 'rlhf'])
+def test_mps_training_config_and_placement(tmp_path, workflow):
+    from unittest.mock import Mock
+    from test_console import server, PAYLOAD
+    from test_hub_adapter import make_hub_config
+    from alignllm import hub_adapter, trl_runner
+
+    payload = {**PAYLOAD, 'workflow': workflow, 'device': 'mps'}
+    config = server.build_training_config(payload, 'preview')
+    assert config['device'] == 'mps' and config['gpus'] == []
+    for stage in config['pipeline']['stages']:
+        assert trl_runner.training_dtype(stage['training']) == 'float32'
+        assert stage['training']['optim'] == 'adamw_torch'
+    hub, _ = make_hub_config(tmp_path, workflow)
+    hub['common']['device'] = 'mps'
+    assert hub_adapter.build_experiment_config(hub, tmp_path)['device'] == 'mps'
+    with pytest.raises(ValueError):
+        server.build_training_config({**payload, 'gpus': [0]}, 'preview')
+    for load in (trl_runner.load_causal_model, trl_runner.load_reward_model):
+        model_cls = Mock()
+        load(model_cls, 'org/model', dtype='float32', device='mps')
+        assert model_cls.from_pretrained.call_args.kwargs['device_map'] == {'': 'mps'}
+
+
 @pytest.mark.parametrize('mask, indexes', [(None, [0, 1]), ('1,0', [1, 0]), ('GPU-bb', [1]), ('0,-1,1', [0])])
 def test_gpu_visibility_and_order(monkeypatch, mask, indexes):
     monkeypatch.setattr(devices.sys, 'platform', 'linux')

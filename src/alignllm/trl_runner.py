@@ -19,10 +19,17 @@ class TRLRunner:
 
     def __init__(self, *, project_root: str | Path = "."):
         self.project_root = Path(project_root).resolve()
+        self.device = 'auto'
 
     def run(self, spec):
+        from .device_inventory import resolve_training_device, single_device_options, training_device
         from .output_paths import materialize_models
         import shutil
+        requested = training_device(spec.raw.get('device', 'auto'), spec.raw.get('gpus'))
+        self.device = resolve_training_device(requested)
+        device_options = single_device_options(self.device)
+        if device_options:
+            print(f'Training device: {self.device}', flush=True)
         policy=spec.output.get('collision','error')
         if policy not in {'error','overwrite'}:raise ValueError('output.collision must be error or overwrite')
         destinations=[self._output_dir(spec,stage) for stage in spec.stages]
@@ -52,7 +59,7 @@ class TRLRunner:
         effective = deepcopy(spec.raw)
         effective['models'] = deepcopy(models)
         effective['output']['root'] = str((self.project_root / Path(spec.output.get('root', 'outputs')).expanduser()).resolve())
-        stages = tuple(replace(stage, training={**stage.training, 'output_dir': str(destination)})
+        stages = tuple(replace(stage, training={**stage.training, **device_options, 'output_dir': str(destination)})
                        for stage, destination in zip(spec.stages, destinations))
         for row, stage in zip(effective['pipeline']['stages'], stages):
             row['training'] = deepcopy(stage.training)
@@ -143,6 +150,12 @@ class TRLRunner:
         root = Path(spec.output.get("root", "outputs")).expanduser()
         return (self.project_root / root / spec.name / stage.stage_id).resolve()
 
+    def _train(self, trainer):
+        if self.device != 'auto' and trainer.accelerator.device.type != self.device:
+            raise RuntimeError(f'Requested {self.device}, but trainer selected {trainer.accelerator.device}')
+        print(tr("msg.training.starting.the.progress.bar.below.shows.training.steps"), flush=True)
+        trainer.train()
+
     def _run_sft(
         self, spec, stage, dataset, output_dir, training,
         model_cls, tokenizer_cls, config_cls, trainer_cls, peft_config, merge_lora,
@@ -156,7 +169,7 @@ class TRLRunner:
         if getattr(self, '_stage_record', None) is not None:
             self._stage_record.record_trainer(args)
         print(tr("msg.model.loading.dtype.bf16.device.map.auto", p0=_model_name(model_ref)), flush=True)
-        model = load_causal_model(model_cls, model_ref, dtype=training_dtype(training))
+        model = load_causal_model(model_cls, model_ref, dtype=training_dtype(training), device=self.device)
         trainer = trainer_cls(
             model=model,
             args=args,
@@ -164,8 +177,7 @@ class TRLRunner:
             processing_class=tokenizer,
             peft_config=peft_config,
         )
-        print(tr("msg.training.starting.the.progress.bar.below.shows.training.steps"), flush=True)
-        trainer.train()
+        self._train(trainer)
         print(tr("msg.save.writing.model", p0=output_dir), flush=True)
         save_trained_model(trainer, tokenizer, output_dir, merge_lora=merge_lora)
         print(tr("msg.done.model.saved.to", p0=output_dir), flush=True)
@@ -188,11 +200,11 @@ class TRLRunner:
         if getattr(self, '_stage_record', None) is not None:
             self._stage_record.record_trainer(args)
         print(tr("msg.model.loading.policy.model.dtype.bf16.device.map.auto", p0=_model_name(model_ref)), flush=True)
-        model = load_causal_model(model_cls, model_ref, dtype=training_dtype(training))
+        model = load_causal_model(model_cls, model_ref, dtype=training_dtype(training), device=self.device)
         reference_model = None
         if not adapter_disabled and reference_ref:
             print(tr("msg.model.loading.reference.model.dtype.bf16.device.map.auto", p0=_model_name(reference_ref)), flush=True)
-            reference_model = load_causal_model(model_cls, reference_ref, dtype=training_dtype(training))
+            reference_model = load_causal_model(model_cls, reference_ref, dtype=training_dtype(training), device=self.device)
         trainer = trainer_cls(
             model=model,
             ref_model=reference_model,
@@ -201,8 +213,7 @@ class TRLRunner:
             processing_class=tokenizer,
             peft_config=peft_config,
         )
-        print(tr("msg.training.starting.the.progress.bar.below.shows.training.steps"), flush=True)
-        trainer.train()
+        self._train(trainer)
         print(tr("msg.save.writing.model", p0=output_dir), flush=True)
         save_trained_model(trainer, tokenizer, output_dir, merge_lora=merge_lora)
         print(tr("msg.done.model.saved.to", p0=output_dir), flush=True)
@@ -221,7 +232,7 @@ class TRLRunner:
         if getattr(self, '_stage_record', None) is not None:
             self._stage_record.record_trainer(args)
         print(tr("msg.model.loading.reward.model.dtype.bf16.device.map.auto", p0=_model_name(model_ref)), flush=True)
-        model = load_reward_model(model_cls, model_ref, dtype=training_dtype(training))
+        model = load_reward_model(model_cls, model_ref, dtype=training_dtype(training), device=self.device)
         trainer = trainer_cls(
             model=model,
             args=args,
@@ -229,8 +240,7 @@ class TRLRunner:
             processing_class=tokenizer,
             peft_config=peft_config,
         )
-        print(tr("msg.training.starting.the.progress.bar.below.shows.training.steps"), flush=True)
-        trainer.train()
+        self._train(trainer)
         print(tr("msg.save.writing.model", p0=output_dir), flush=True)
         save_trained_model(trainer, tokenizer, output_dir, merge_lora=merge_lora)
         print(tr("msg.done.model.saved.to", p0=output_dir), flush=True)
@@ -258,15 +268,15 @@ class TRLRunner:
         if getattr(self, '_stage_record', None) is not None:
             self._stage_record.record_trainer(args)
         print(tr("msg.model.loading.policy.model.dtype.bf16.device.map.auto", p0=_model_name(model_ref)), flush=True)
-        model = load_causal_model(causal_cls, model_ref, dtype=training_dtype(training))
+        model = load_causal_model(causal_cls, model_ref, dtype=training_dtype(training), device=self.device)
         reference_model = None
         if not adapter_disabled and reference_ref:
             print(tr("msg.model.loading.reference.model.dtype.bf16.device.map.auto", p0=_model_name(reference_ref)), flush=True)
-            reference_model = load_causal_model(causal_cls, reference_ref, dtype=training_dtype(training))
+            reference_model = load_causal_model(causal_cls, reference_ref, dtype=training_dtype(training), device=self.device)
         print(tr("msg.model.loading.reward.model.dtype.bf16.device.map.auto", p0=_model_name(reward_ref)), flush=True)
-        reward_model = load_reward_model(sequence_cls, reward_ref, dtype=training_dtype(training))
+        reward_model = load_reward_model(sequence_cls, reward_ref, dtype=training_dtype(training), device=self.device)
         print(tr("msg.model.loading.value.model.dtype.bf16.device.map.auto", p0=_model_name(model_ref)), flush=True)
-        value_model = load_reward_model(sequence_cls, model_ref, for_value=True, dtype=training_dtype(training))
+        value_model = load_reward_model(sequence_cls, model_ref, for_value=True, dtype=training_dtype(training), device=self.device)
         trainer = trainer_cls(
             args=args,
             processing_class=tokenizer,
@@ -278,8 +288,7 @@ class TRLRunner:
             eval_dataset=dataset,
             peft_config=peft_config,
         )
-        print(tr("msg.training.starting.the.progress.bar.below.shows.training.steps"), flush=True)
-        trainer.train()
+        self._train(trainer)
         print(tr("msg.save.writing.model", p0=output_dir), flush=True)
         save_trained_model(trainer, tokenizer, output_dir, merge_lora=merge_lora)
         print(tr("msg.done.model.saved.to", p0=output_dir), flush=True)
@@ -463,13 +472,14 @@ def training_dtype(training):
     return 'bfloat16' if training.get('bf16',True) else 'float16' if training.get('fp16',False) else 'float32'
 
 
-def load_causal_model(model_cls, model_ref, *, dtype='bfloat16'):
+def load_causal_model(model_cls, model_ref, *, dtype='bfloat16', device='auto'):
     source = model_ref if isinstance(model_ref, str) else model_ref["id"]
     from .model_loading import load_pretrained
-    return load_pretrained(model_cls,source,dtype=dtype,device_map="auto",**model_load_kwargs(model_ref))
+    placement = 'auto' if device == 'auto' else {'': device}
+    return load_pretrained(model_cls,source,dtype=dtype,device_map=placement,**model_load_kwargs(model_ref))
 
 
-def load_reward_model(model_cls, model_ref, *, for_value=False, dtype='bfloat16'):
+def load_reward_model(model_cls, model_ref, *, for_value=False, dtype='bfloat16', device='auto'):
     source = model_ref if isinstance(model_ref, str) else model_ref["id"]
     from .model_loading import load_pretrained
     model = load_pretrained(model_cls,
@@ -477,7 +487,7 @@ def load_reward_model(model_cls, model_ref, *, for_value=False, dtype='bfloat16'
         dtype=dtype,
         num_labels=1,
         ignore_mismatched_sizes=True,
-        device_map="auto",
+        device_map='auto' if device == 'auto' else {'': device},
         **model_load_kwargs(model_ref),
     )
     if for_value:

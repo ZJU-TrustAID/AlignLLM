@@ -69,6 +69,31 @@ def inventory():
         return {'gpus': [], 'mps': False, 'warning': 'probe_failed'}
 
 
+def training_device(device, indexes):
+    if device not in ('auto', 'cpu', 'mps') or (device != 'auto' and indexes):
+        raise ValueError(tr('devices.invalid'))
+    return device
+
+
+def single_device_options(device):
+    if device == 'auto' and sys.platform != 'darwin':
+        return {}
+    return dict(use_cpu=device == 'cpu', bf16=False, fp16=False, optim='adamw_torch', dataloader_pin_memory=False)
+
+
+def resolve_training_device(device):
+    if device == 'cpu' or (device == 'auto' and sys.platform != 'darwin'):
+        return device
+    import torch
+
+    mps = getattr(torch.backends, 'mps', None)
+    if mps and mps.is_available():
+        return 'mps'
+    if device == 'mps':
+        raise ValueError(tr('devices.mps_unavailable'))
+    return 'cpu'
+
+
 def check_selection(indexes):
     if not indexes:
         return

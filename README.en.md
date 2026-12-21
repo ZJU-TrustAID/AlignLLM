@@ -18,7 +18,7 @@ bash setup.sh
 conda activate alignllm
 ```
 
-The script creates or reuses a Python 3.11 environment, installs PyTorch and the default TRL dependencies with pip, and checks the environment. Installation and opening the workbench do not require CUDA. The workbench detects Apple Silicon but does not yet support MPS training. It does not train or download weights. GPU training requires a compatible NVIDIA driver and enough memory. The frontend needs neither Node.js nor a build step. The default training dependency pins TRL 0.24; other backend installation options are retained in the [implementation reference](docs/implementation-and-history.md).
+The script creates or reuses a Python 3.11 environment, installs PyTorch and the default TRL dependencies with pip, and checks the environment. Installation and opening the workbench do not require CUDA. The script does not train or download weights. On Apple Silicon, choose `auto`, `mps`, or `cpu` in the workbench. MPS training is experimental and depends on PyTorch, model compatibility, and available unified memory. GPU training requires a compatible NVIDIA driver and enough memory. The frontend needs neither Node.js nor a build step. The default training dependency pins TRL 0.24; other backend installation options are retained in the [implementation reference](docs/implementation-and-history.md).
 
 Models may be Hugging Face IDs or local directories. CLI/Python use the HF cache; web/Hub configurations retain shared model directories. See [common training options](docs/training-options.md) for devices, precision, paths, and outputs.
 

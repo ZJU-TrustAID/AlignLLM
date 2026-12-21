@@ -76,6 +76,7 @@ function payload() {
   const data = {
     lang: lang(), workflow, model_source: $('model-source').value, model: $('model').value.trim(),
     revision: $('revision').value.trim(),
+    device: $('device').value,
     gpus: [...document.querySelectorAll('#gpu-list input:checked')].map(input => Number(input.value)),
     output_root: $('output-root').value.trim(), output_auto: !manualOutput, epochs: Number($('epochs').value),
     batch_size: Number($('batch-size').value), learning_rate: Number($('learning-rate').value),
@@ -140,7 +141,7 @@ function showPreview() {
       $('config-preview').textContent = JSON.stringify(payload(), null, 2);
       if(embedded() && result.model_entry){
         let saved={};try{saved=JSON.parse(localStorage.getItem('hub.env.alignment.v1')||'null')?.env||JSON.parse(localStorage.getItem('hub.common.v1')||'{}');}catch{}
-        const common={device:saved.device||'auto',dtype:saved.dtype||'auto',seed:saved.seed??0};
+        const common={device:$('device-field').hidden ? saved.device||'auto' : $('device').value,dtype:saved.dtype||'auto',seed:saved.seed??0};
         const models={base:result.model_entry};
         try{localStorage.setItem('hub.env.alignment.v1',JSON.stringify({env:common,roles:{base:{entry:result.model_entry}}}));}catch{}
         window.parent.postMessage({type:'trustllm-hub-env',common,models},location.origin);
@@ -201,7 +202,12 @@ async function loadGpus() {
       return `<label class="gpu-card ${checked ? 'selected' : ''}"><input type="checkbox" value="${esc(gpu.index)}" ${checked ? 'checked' : ''}><span><b>GPU ${esc(gpu.index)} · ${esc(gpu.name)}</b><small>${t("ui.free")}${esc(memory)}${t("ui.mib.utilization")}${esc(gpu.utilization_gpu ?? '—')}%</small></span></label>`;
     }).join('');
     $('gpu-hint').hidden = !gpus.length;
-    if (!gpus.length) box.textContent = devices.mps ? 'Apple GPU · MPS' : 'CPU';
+    const device = $('device');
+    $('device-field').hidden = !!gpus.length;
+    device.options[0].textContent = devices.mps ? 'auto (Apple GPU)' : 'auto';
+    const mps = device.querySelector('[value="mps"]');
+    mps.hidden = mps.disabled = !devices.mps;
+    if (gpus.length || (!devices.mps && device.value === 'mps')) device.value = 'auto';
     status.textContent = !gpus.length ? t(devices.mps ? 'devices.apple' : devices.cuda_disabled ? 'devices.disabled' : 'devices.cpu')
       : selected.length > box.querySelectorAll('input:checked').length ? t('devices.removed') : '';
     status.hidden = !status.textContent;
@@ -225,7 +231,8 @@ function renderJob() {
   $('log-kicker').textContent = label;
   $('result-strip').className = `result-strip ${job.status}`;
   $('result-text').textContent = `${label}${job.return_code == null ? '' : `${t("ui.exit.code")}${job.return_code}`}`;
-  $('job-id').textContent = job.id ? `${job.id} · ${(job.workflow || '').toUpperCase()} · GPU ${job.gpus?.join(', ') || t("ui.inherited.settings")}` : t("ui.no.job.yet");
+  const placement = job.gpus?.length ? `GPU ${job.gpus.join(', ')}` : job.device && job.device !== 'auto' ? job.device.toUpperCase() : t("ui.inherited.settings");
+  $('job-id').textContent = job.id ? `${job.id} · ${(job.workflow || '').toUpperCase()} · ${placement}` : t("ui.no.job.yet");
   $('run-details').hidden = !job.id;
   $('result-job').textContent = job.id || '—';
   const elapsed = job.started_at ? Math.max(0, Math.floor((job.finished_at || Date.now() / 1000) - job.started_at)) : 0;
@@ -440,6 +447,13 @@ async function poll() {
   setTimeout(poll, 1200);
 }
 async function initialize() {
+  if (embedded() && !savedForm?.fields?.device) {
+    try {
+      const common = JSON.parse(localStorage.getItem('hub.common.v1') || '{}');
+      if (common.preferMps || common.device === 'mps') $('device').value = 'mps';
+      else if (common.device === 'cpu') $('device').value = 'cpu';
+    } catch {}
+  }
   if(savedForm&&typeof savedForm==='object'){
     for(const [id,value] of Object.entries(savedForm.fields||{})){if($(id)&&$(id).type!=='checkbox')$(id).value=value;}
     for(const [id,value] of Object.entries(savedForm.checks||{})){if($(id)?.type==='checkbox')$(id).checked=!!value;}
