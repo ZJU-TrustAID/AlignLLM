@@ -25,6 +25,7 @@ REPO_ROOT = next((parent for parent in Path(__file__).resolve().parents if (pare
 UPDATE_SCRIPT = REPO_ROOT / "scripts" / "one_click_update.py"
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 from alignllm import release_metadata
+from alignllm.device_inventory import check_selection, inventory
 
 from alignllm.lang import tr, request_lang, request_context, current_lang, lang_env, env_lang
 
@@ -188,12 +189,14 @@ class TrainingManager:
         from alignllm import load_experiment
 
         load_experiment(config_path)
-        gpu_ids = [str(value) for value in payload.get("gpus", [])]
+        check_selection(config['gpus'])
+        gpu_ids = [str(value) for value in config['gpus']]
         env = {**os.environ, **lang_env()}
         env["PYTHONUNBUFFERED"] = "1"
         env.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
         env["PYTHONPATH"] = str(PROJECT_ROOT / "src") + os.pathsep + env.get("PYTHONPATH", "")
         if gpu_ids:
+            env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
             env["CUDA_VISIBLE_DEVICES"] = ",".join(gpu_ids)
         if not Path(TRAINING_PYTHON).exists():
             raise ValueError(tr("training.python_missing", path=TRAINING_PYTHON))
@@ -508,24 +511,6 @@ def build_catalog() -> dict:
     }
 
 
-def list_gpus() -> list[dict]:
-    command = [
-        "nvidia-smi",
-        "--query-gpu=index,name,memory.total,memory.used,memory.free,utilization.gpu",
-        "--format=csv,noheader,nounits",
-    ]
-    try:
-        output = subprocess.check_output(command, text=True, stderr=subprocess.STDOUT, timeout=5)
-    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        return []
-    gpus = []
-    for line in output.strip().splitlines():
-        fields = [item.strip() for item in line.split(",")]
-        if len(fields) != 6:
-            continue
-        index, name, total, used, free, utilization = fields
-        gpus.append({"index": int(index), "name": name, "memory_total_mb": int(total), "memory_used_mb": int(used), "memory_free_mb": int(free), "utilization_gpu": int(utilization)})
-    return gpus
 class Handler(BaseHTTPRequestHandler):
     def send_content(self, body, content_type, status=200):
         if isinstance(body, str):
@@ -580,7 +565,9 @@ class Handler(BaseHTTPRequestHandler):
                                                "hub_models": local_model_options(model)}, ensure_ascii=False), "application/json")
                 return
             if parsed.path == "/api/gpus":
-                self.send_content(json.dumps(list_gpus(), ensure_ascii=False), "application/json; charset=utf-8")
+                devices = inventory()
+                result = devices if 'inventory' in parse_qs(parsed.query) else devices['gpus']
+                self.send_content(json.dumps(result, ensure_ascii=False), "application/json; charset=utf-8")
                 return
             if parsed.path == "/api/models/local":
                 self.send_content(json.dumps(local_model_options(hub_model()), ensure_ascii=False), "application/json; charset=utf-8")
@@ -692,6 +679,7 @@ class Handler(BaseHTTPRequestHandler):
                 temp_path.parent.mkdir(parents=True, exist_ok=True)
                 temp_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
                 spec = load_experiment(temp_path)
+                check_selection(config['gpus'])
                 checks = model_checks(config['models']['base'])
                 self.send_content(json.dumps({"ok": all(check['ok'] for check in checks), "checks": checks,
                                               "stages": [stage.stage_id for stage in spec.stages],

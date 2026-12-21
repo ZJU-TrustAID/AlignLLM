@@ -3,6 +3,7 @@ set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_NAME="${HUB_CONDA_ENV:-${ALIGNMENT_ENV_NAME:-alignllm}}"
+PYTHON_VERSION="${HUB_PYTHON_VERSION:-3.11}"
 WITH_VERL=0
 WITH_OPENRLHF=0
 
@@ -12,8 +13,8 @@ Usage: bash setup.sh [--all-backends] [--with-verl] [--with-openrlhf]
 
 Creates the Conda environment or supplements dependencies in an existing one.
 HUB_CONDA_ENV takes precedence over ALIGNMENT_ENV_NAME (default: alignllm).
-The default environment includes PyTorch CUDA 12.4 and the Hugging Face/TRL
-training stack. Optional backend flags install veRL or OpenRLHF as well.
+The default environment installs PyTorch and the Hugging Face/TRL training
+stack with pip. Optional backend flags install veRL or OpenRLHF as well.
 EOF
 }
 
@@ -33,10 +34,6 @@ if ! command -v conda >/dev/null 2>&1; then
     exit 1
 fi
 
-if ! command -v nvidia-smi >/dev/null 2>&1; then
-    echo "warning: nvidia-smi was not found; install an NVIDIA driver before GPU training" >&2
-fi
-
 cd "$PROJECT_ROOT"
 echo ">>> Target environment: $ENV_NAME"
 # Capture first so a failed conda query cannot be mistaken for a missing env.
@@ -44,9 +41,9 @@ ENV_LIST="$(conda env list)"
 if printf '%s\n' "$ENV_LIST" | awk 'NF && $1 !~ /^#/ {print $1}' | grep -Fx -- "$ENV_NAME" >/dev/null; then
     echo ">>> Environment exists; supplementing dependencies without pruning packages"
 else
-    echo ">>> Creating environment from environment.yml (Python 3.11, CUDA 12.4)"
+    echo ">>> Creating environment (Python $PYTHON_VERSION)"
     echo "[hub-stage] 3"
-    conda env create -n "$ENV_NAME" -f "$PROJECT_ROOT/environment.yml"
+    conda create -n "$ENV_NAME" "python=$PYTHON_VERSION" pip -y
 fi
 
 PIP_EXTRAS="train,test"
@@ -65,7 +62,10 @@ echo "[hub-stage] 5"
 echo ">>> Checking dependencies and training imports"
 conda run --no-capture-output -n "$ENV_NAME" python -m pip check
 conda run --no-capture-output -n "$ENV_NAME" \
-    python -c "import alignllm, torch, transformers, datasets, accelerate, peft, bitsandbytes; from trl import SFTTrainer, DPOTrainer, RewardTrainer, PPOTrainer; print('PyTorch:', torch.__version__); print('Transformers:', transformers.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA runtime:', torch.version.cuda)"
+    python -c "import alignllm, torch, transformers, datasets, accelerate, peft; from trl import SFTTrainer, DPOTrainer, RewardTrainer, PPOTrainer; print('PyTorch:', torch.__version__); print('Transformers:', transformers.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA runtime:', torch.version.cuda)"
+if [[ "$(uname -s)" == Linux ]]; then
+    conda run --no-capture-output -n "$ENV_NAME" python -c "import bitsandbytes"
+fi
 
 cat <<EOF
 

@@ -1,4 +1,6 @@
 {
+  "devices.probe_failed": "Could not verify the selected GPUs. Refresh devices and try again.",
+  "devices.unavailable": "Selected GPUs are not visible to this service. Refresh devices and select again.",
   "msg.missing.scripts.one.click.update.py": "Missing scripts/one_click_update.py",
   "msg.update.timed.out.check.the.network.and.retry": "Update timed out. Check the network and retry.",
   "msg.could.not.launch.the.updater": "Could not launch the updater: {p0}",

@@ -98,6 +98,16 @@ def test_http_languages_are_isolated(http_service, monkeypatch):
             assert response.status == 200
 
 
+def test_web_cannot_override_disabled_gpus(http_service, monkeypatch):
+    monkeypatch.setattr('sys.platform', 'linux')
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '-1')
+    assert call(http_service, '/api/gpus') == (200, [])
+    assert call(http_service, '/api/gpus?inventory=1')[1]['cuda_disabled']
+    for action in ['validate', 'start']:
+        status, body = call(http_service, f'/api/train/{action}?lang=en', {**PAYLOAD, 'gpus': [0]})
+        assert status == 400 and 'not visible' in body['error']
+
+
 def test_web_local_model_checks(http_service, tmp_path):
     payload = {**PAYLOAD, 'model_source': 'local', 'model': './models/base'}
     directory = tmp_path / 'models/base'

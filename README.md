@@ -20,7 +20,7 @@ bash setup.sh
 conda activate alignllm
 ```
 
-脚本创建或复用 Python 3.11 环境，安装默认 TRL 训练依赖并自检，不启动训练或下载权重。真实 GPU 训练需要兼容的 NVIDIA 驱动和足够显存；前端无需 Node.js 或单独构建。默认训练依赖固定 TRL 0.24；其他后端安装见[实现参考](docs/implementation-and-history.md)。
+脚本创建或复用 Python 3.11 环境，通过 pip 安装 PyTorch 和默认 TRL 训练依赖并自检，不固定 CUDA 版本，不启动训练或下载权重。安装和打开工作台不需要 NVIDIA 驱动。工作台可识别 Apple Silicon，尚未适配 MPS 训练。NVIDIA GPU 训练需要兼容的驱动和足够显存；前端无需 Node.js 或单独构建。默认训练依赖固定 TRL 0.24；其他后端安装见[实现参考](docs/implementation-and-history.md)。
 
 模型可以填写 Hugging Face ID 或本地目录。CLI/Python 使用 HF 默认缓存，网页/Hub 保留共享模型目录的配置方式。设备、精度、相对路径和输出规则见[通用训练配置](docs/training-options.md)。
 

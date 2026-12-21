@@ -24,7 +24,7 @@ bash setup.sh
 conda activate alignllm
 ```
 
-脚本首次通过 `environment.yml` 创建 Python 3.11、PyTorch CUDA 12.4 环境，再安装 Transformers、Datasets、Accelerate、TRL、PEFT 和 bitsandbytes。已有环境时跳过创建，只补装项目依赖，不执行 `--prune` 清理。最后运行 `pip check`、训练组件导入检查并报告 CUDA 可用性；GPU 训练需要预先安装兼容的 NVIDIA 驱动。
+脚本通过 Conda 创建 Python 3.11 和 pip 基础环境，再按 `pyproject.toml` 安装 PyTorch、Transformers、Datasets、Accelerate、TRL 和 PEFT。仅 Linux 安装并检查 bitsandbytes。`environment.yml` 仅提供基础环境，手动创建后仍需运行 `bash setup.sh`。已有环境时跳过创建，只补装项目依赖，不执行 `--prune` 清理。最后运行 `pip check`、训练组件导入检查并报告 CUDA 可用性；GPU 训练需要预先安装兼容的 NVIDIA 驱动。
 
 ### Hub 自动安装
 

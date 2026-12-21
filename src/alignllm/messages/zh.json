@@ -1,4 +1,6 @@
 {
+  "devices.probe_failed": "设备检测失败，无法确认选中的 GPU。请刷新后重试。",
+  "devices.unavailable": "所选 GPU 不在服务的可见范围内。请刷新并重新选择。",
   "msg.missing.scripts.one.click.update.py": "缺少 scripts/one_click_update.py",
   "msg.update.timed.out.check.the.network.and.retry": "一键更新超时，请检查网络后重试",
   "msg.could.not.launch.the.updater": "无法启动更新脚本: {p0}",

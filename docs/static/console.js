@@ -187,17 +187,28 @@ function setWorkflow(next) {
   showPreview();
 }
 async function loadGpus() {
-  const selected = [...document.querySelectorAll('#gpu-list input:checked')].map(input => input.value);
-  const hadInputs = !!document.querySelector('#gpu-list input');
+  const box = $('gpu-list');
+  const status = $('device-status');
   $('refresh-gpus').disabled = true;
   try {
-    const gpus = await api('api/gpus');
-    $('gpu-list').innerHTML = gpus.length ? gpus.map(gpu => {
-      const checked = hadInputs ? selected.includes(String(gpu.index)) : false;
-      return `<label class="gpu-card ${checked ? 'selected' : ''}"><input type="checkbox" value="${esc(gpu.index)}" ${checked ? 'checked' : ''}><span><b>GPU ${esc(gpu.index)} · ${esc(gpu.name)}</b><small>${t("ui.free")}${esc(gpu.memory_free_mb)}${t("ui.mib.utilization")}${esc(gpu.utilization_gpu)}%</small></span></label>`;
-    }).join('') : `<p class="empty-state">${t("ui.no.nvidia.gpu.detected")}</p>`;
+    const devices = await api('api/gpus?inventory=1');
+    const gpus = Array.isArray(devices) ? devices : devices.gpus;
+    if (!Array.isArray(gpus) || devices.warning) throw Error();
+    const selected = initialRestored ? [...box.querySelectorAll('input:checked')].map(input => input.value) : savedForm?.gpus || [];
+    box.innerHTML = gpus.map(gpu => {
+      const checked = selected.includes(String(gpu.index));
+      const memory = `${gpu.memory_free_mb ?? '—'} / ${gpu.memory_total_mb ?? '—'}`;
+      return `<label class="gpu-card ${checked ? 'selected' : ''}"><input type="checkbox" value="${esc(gpu.index)}" ${checked ? 'checked' : ''}><span><b>GPU ${esc(gpu.index)} · ${esc(gpu.name)}</b><small>${t("ui.free")}${esc(memory)}${t("ui.mib.utilization")}${esc(gpu.utilization_gpu ?? '—')}%</small></span></label>`;
+    }).join('');
+    $('gpu-hint').hidden = !gpus.length;
+    if (!gpus.length) box.textContent = devices.mps ? 'Apple GPU · MPS' : 'CPU';
+    status.textContent = !gpus.length ? t(devices.mps ? 'devices.apple' : devices.cuda_disabled ? 'devices.disabled' : 'devices.cpu')
+      : selected.length > box.querySelectorAll('input:checked').length ? t('devices.removed') : '';
+    status.hidden = !status.textContent;
   } catch {
-    $('gpu-list').textContent = t("ui.gpu.query.failed.check.nvidia.smi");
+    box.querySelector('.empty-state')?.remove();
+    status.hidden = false;
+    status.textContent = t('devices.failed');
   } finally {
     $('refresh-gpus').disabled = false;
     showPreview();
@@ -453,7 +464,6 @@ async function initialize() {
   await syncLocalModelSource();
   showPreview();
   await loadGpus();
-  if(Array.isArray(savedForm?.gpus))document.querySelectorAll('#gpu-list input').forEach(e=>{e.checked=savedForm.gpus.includes(e.value);});
   initialRestored=true;saveForm();
   poll();
 }
