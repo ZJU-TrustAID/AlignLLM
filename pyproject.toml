@@ -3,6 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = { file = "LICENSE" }
 name = "alignllm"
 version = "1.0.4"
 description = "Composable alignment pipelines with pluggable training backends"

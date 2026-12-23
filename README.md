@@ -1,5 +1,7 @@
 # AlignLLM：大模型安全对齐工具包
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-167E82)](LICENSE)
+
 [English Version](README.en.md)
 
 `AlignLLM` 是开源教材《可信大模型 · 模型篇》中安全对齐部分的配套工具包，支持 SFT、DPO 和 SFT → 奖励模型 → PPO 的 RLHF 流程，统一配置模型、数据、阶段参数与产物保存。
@@ -247,3 +249,7 @@ Python 返回 `TrainingResult`：`model_path` 是最终模型，`stages` 包含�
 更多用法见[使用指南](docs/usage.md)与[三种训练使用渠道](docs/three-channel-usage-record.md)，原生配置、其他后端和历史说明见[实现参考](docs/implementation-and-history.md)。
 
 文档核对和示例验证范围见[文档验证记录](docs/documentation-verification.md)。
+
+## 许可协议
+
+本项目代码采用 [Apache License 2.0](LICENSE) 协议，另有声明的部分除外。第三方代码、模型和数据集遵循各自的许可协议。

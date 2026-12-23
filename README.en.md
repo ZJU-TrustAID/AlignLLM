@@ -1,5 +1,7 @@
 # AlignLLM: Safety Alignment for Large Language Models
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-167E82)](LICENSE)
+
 [中文版](README.md)
 
 `AlignLLM` accompanies the safety alignment section of the open textbook 《可信大模型 · 模型篇》. It supports SFT, DPO, and an SFT -> reward model -> PPO RLHF pipeline, with consistent model, data, stage configuration, and artifact handling.
@@ -243,3 +245,7 @@ Compare the initial and trained models on independent questions with fixed templ
 Detailed guides currently use Chinese. Further entry points are in the [usage guide](docs/usage.md), [three-channel record](docs/three-channel-usage-record.md), and [implementation reference](docs/implementation-and-history.md).
 
 See the [documentation verification record](docs/documentation-verification.md) for the checks performed and their limits.
+
+## License
+
+Unless otherwise noted, the code is distributed under the [Apache License 2.0](LICENSE). Third-party code, models and datasets retain their own licenses.
