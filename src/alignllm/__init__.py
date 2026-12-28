@@ -30,7 +30,7 @@ __all__ = [
     "resolve_experiment",
 ]
 
-__version__ = "1.0.4"
+__version__ = "1.0.0"
 
 from .yaml_config import Config
 from .aligner import Aligner, TrainingResult, TrainingCancelled

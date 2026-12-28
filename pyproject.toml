@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 license = { file = "LICENSE" }
 name = "alignllm"
-version = "1.0.4"
+version = "1.0.0"
 description = "Composable alignment pipelines with pluggable training backends"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6.0"]
