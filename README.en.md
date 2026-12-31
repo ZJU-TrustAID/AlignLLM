@@ -13,9 +13,11 @@ The default backend is Hugging Face TRL. These algorithms provide optimization m
 
 ## Installation
 
-Python 3.10 or newer and Conda are required. After obtaining the code, run these commands from the toolkit root containing `setup.sh`, `pyproject.toml`, and `web_demo/`:
+Install Git and Conda first. The toolkit requires Python 3.10 or newer. Run the following commands in a terminal.
 
 ```bash
+git clone https://github.com/ZJU-TrustAID/AlignLLM.git
+cd AlignLLM
 bash setup.sh
 conda activate alignllm
 ```
