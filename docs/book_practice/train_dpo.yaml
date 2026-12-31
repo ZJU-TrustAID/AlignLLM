@@ -2,10 +2,10 @@ version: 1
 models:
   policy:
     source: local
-    id: ./outputs/book_sft_cli/sft
+    id: ../../outputs/book_sft_cli/sft
   reference:
     source: local
-    id: ./outputs/book_sft_cli/sft
+    id: ../../outputs/book_sft_cli/sft
 datasets:
   ultrafeedback_dpo:
     adapter: hf_preference
