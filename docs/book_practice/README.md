@@ -29,4 +29,4 @@ CUDA_VISIBLE_DEVICES=0 alignment train --config docs/book_practice/train_rlhf.ya
 - 各阶段单独设置 LoRA。奖励模型额外保存 `score` 头；PPO 的最终回答模型在 `ppo/` 下。
 - 比较多组参数时，复制配置并修改 `pipeline.name` 或 `output.root`，不要让多个实验共用输出目录。
 
-正文见上级目录的 `practice_and_application.tex`。可选的独立评估步骤另见 [evaluation_notes.md](evaluation_notes.md)，不影响本节训练流程。
+实验原理与操作说明见教材「实践与应用」部分。可选的独立评估步骤另见 [evaluation_notes.md](evaluation_notes.md)，不影响本节训练流程。
